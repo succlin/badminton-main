@@ -211,6 +211,79 @@
       border: 1px solid #e2e8f0;
     }
 
+    /* 📱 移动端专属吸顶分段 Tab 控制器 (类原生 App 体验) */
+    .mobile-admin-tab-wrap {
+      display: none; /* 桌面端隐藏 */
+    }
+
+    @media (max-width: 768px) {
+      .mobile-admin-tab-wrap {
+        display: block;
+        position: sticky;
+        top: 6px;
+        z-index: 850;
+        margin-bottom: 12px;
+        padding: 2px 0;
+      }
+      .mobile-admin-tab-bar {
+        display: flex;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        border-radius: 14px;
+        padding: 4px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+        gap: 4px;
+      }
+      .mobile-admin-tab-btn {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 9px 8px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #64748b;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .mobile-admin-tab-btn:active {
+        transform: scale(0.97);
+      }
+      .mobile-admin-tab-btn.active {
+        background: linear-gradient(135deg, #065f46 0%, #042f2e 100%);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(6, 95, 70, 0.28);
+      }
+      .mobile-admin-tab-badge {
+        font-size: 10.5px;
+        font-weight: 800;
+        padding: 1px 6px;
+        border-radius: 99px;
+        background: rgba(16, 185, 129, 0.16);
+        color: #047857;
+      }
+      .mobile-admin-tab-btn.active .mobile-admin-tab-badge {
+        background: rgba(253, 224, 71, 0.25);
+        color: #fde047;
+      }
+      /* 移动端 Tab 面板动态显隐 */
+      .mobile-panel-schedule.is-tab-hidden,
+      .mobile-panel-leaderboard.is-tab-hidden {
+        display: none !important;
+      }
+      /* 隐藏冗余的移动端悬浮电梯，由吸顶分段 Tab 全面接管 */
+      .mobile-floating-elevator {
+        display: none !important;
+      }
+    }
+
     /* =================== 头部主视觉横幅 (顶级翡翠极光 · 运动微晶旗舰版) =================== */
     .header {
       position: relative;
@@ -1567,10 +1640,11 @@
     </div>
 
     <div class="toolbar-actions">
-      <!-- 核心高频主键 -->
+      <!-- 核心高频主键 (2×3 完美对称布局) -->
       <button class="btn btn-smart admin-only" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
       <button class="btn btn-poster" onclick="safeExportBattlePoster()">📸 战报海报</button>
       <button class="btn btn-aa admin-only" onclick="openAaModal()">💰 费用结算</button>
+      <button class="btn btn-aa admin-only" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="switchToLeaderboardTab()">🏆 实时榜单</button>
 
       <!-- 下拉 ①：物料与分享 -->
       <div class="dropdown admin-only" onclick="toggleDropdown(this)">
@@ -1674,8 +1748,22 @@
       </div>
     </div>
 
-    <!-- 赛程表 -->
-    <div class="card">
+    <!-- 📱 移动端专属吸顶分段式 APP 标签控制器 -->
+    <div class="mobile-admin-tab-wrap">
+      <div class="mobile-admin-tab-bar">
+        <button type="button" class="mobile-admin-tab-btn active" id="adminTabBtnSchedule" onclick="switchAdminMobileTab('schedule')">
+          <span>⏱️ 赛程执法</span>
+          <span class="mobile-admin-tab-badge" id="adminTabScheduleBadge">0场</span>
+        </button>
+        <button type="button" class="mobile-admin-tab-btn" id="adminTabBtnLeaderboard" onclick="switchAdminMobileTab('leaderboard')">
+          <span>🏆 积分结算</span>
+          <span class="mobile-admin-tab-badge">实时榜</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 赛程表 (移动端绑定为面板 ①) -->
+    <div class="card mobile-panel-schedule" id="scheduleCardWrap">
       <div class="table-header-bar">
         <div class="table-header-left">
           <div class="table-header-main-row">
@@ -1722,8 +1810,8 @@
       </div>
     </div>
 
-    <!-- 积分榜 -->
-    <div class="card">
+    <!-- 积分榜 (移动端绑定为面板 ②) -->
+    <div class="card mobile-panel-leaderboard" id="leaderboardCardWrap">
       <div class="leaderboard-header">
         <div>
           <h3 style="margin-bottom: 2px;">🏆 实时个人积分榜 &amp; 赛后结算</h3>
@@ -2564,6 +2652,7 @@
     renderPlayerChips();
     renderScheduleTable();
     renderLeaderboardAndProgress();
+    updateAdminTabScheduleBadge();
   }
 
   // =================== 📱 全平台自适应超清图文交付中心 ===================
@@ -3693,7 +3782,7 @@
   }
 
   /* ==========================================================================
-     📱 移动端规则卡片折叠与悬浮穿梭电梯引擎
+     📱 移动端规则卡片折叠引擎
      ========================================================================== */
   function toggleMobileRules() {
     const grid = document.getElementById('infoGridContainer');
@@ -3706,37 +3795,58 @@
     if (arrow) arrow.innerText = isExpanded ? '收起 ▴' : '展开 ▾';
   }
 
-  // 悬浮电梯平滑穿梭跳转
-  function handleElevatorClick() {
-    const leaderboardCard = document.getElementById('mobileLeaderboardList')?.closest('.card');
-    const scheduleCard = document.getElementById('scheduleTableTitle')?.closest('.card');
-    const btn = document.getElementById('mobileElevatorBtn');
-    if (!leaderboardCard || !scheduleCard || !btn) return;
+  /* ==========================================================================
+     📱 管理员后台吸顶分段式 APP 标签切换控制器 (赛程执法 vs 积分结算)
+     ========================================================================== */
+  let currentAdminMobileTab = 'schedule'; // 'schedule' | 'leaderboard'
 
-    const isNearLeaderboard = btn.getAttribute('data-target') === 'schedule';
+  function switchAdminMobileTab(tabKey) {
+    currentAdminMobileTab = tabKey;
+    const isSchedule = (tabKey === 'schedule');
 
-    if (isNearLeaderboard) {
-      scheduleCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    } else {
-      leaderboardCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const btnSchedule = document.getElementById('adminTabBtnSchedule');
+    const btnLeaderboard = document.getElementById('adminTabBtnLeaderboard');
+    const panelSchedule = document.getElementById('scheduleCardWrap');
+    const panelLeaderboard = document.getElementById('leaderboardCardWrap');
+
+    if (btnSchedule && btnLeaderboard) {
+      btnSchedule.classList.toggle('active', isSchedule);
+      btnLeaderboard.classList.toggle('active', !isSchedule);
+    }
+
+    if (panelSchedule && panelLeaderboard) {
+      if (isSchedule) {
+        panelSchedule.classList.remove('is-tab-hidden');
+        panelLeaderboard.classList.add('is-tab-hidden');
+      } else {
+        panelSchedule.classList.add('is-tab-hidden');
+        panelLeaderboard.classList.remove('is-tab-hidden');
+      }
     }
   }
 
-  // 智能感知滚动位置，自动翻转电梯按钮文案
-  window.addEventListener('scroll', function() {
-    const btn = document.getElementById('mobileElevatorBtn');
-    const leaderboardCard = document.getElementById('mobileLeaderboardList')?.closest('.card');
-    if (!btn || !leaderboardCard || window.innerWidth > 768) return;
-
-    const rect = leaderboardCard.getBoundingClientRect();
-    if (rect.top <= window.innerHeight * 0.6) {
-      btn.innerHTML = '⏱️ 回到赛程';
-      btn.setAttribute('data-target', 'schedule');
+  // 顶部“🏆 实时榜单”主键响应：大屏平滑滚动，手机端瞬切 Tab
+  function switchToLeaderboardTab() {
+    if (window.innerWidth <= 768) {
+      switchAdminMobileTab('leaderboard');
+      document.querySelector('.mobile-admin-tab-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      btn.innerHTML = '🏆 直达榜单';
-      btn.setAttribute('data-target', 'leaderboard');
+      document.getElementById('leaderboardCardWrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, { passive: true });
+  }
+
+  // 动态同步赛程 Tab 角标场次 (如 "22场")
+  function updateAdminTabScheduleBadge() {
+    const badgeEl = document.getElementById('adminTabScheduleBadge');
+    if (!badgeEl || !appState) return;
+
+    let totalCount = 0;
+    (appState.schedule || []).forEach(r => {
+      if (r.m1) totalCount++;
+      if (r.m2) totalCount++;
+    });
+    badgeEl.innerText = `${totalCount}场`;
+  }
 
   /* ==========================================================================
      🔍 球星追踪多选引擎 (Multi-Player Tracking Engine)
