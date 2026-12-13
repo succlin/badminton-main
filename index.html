@@ -1570,40 +1570,40 @@
       <!-- 核心高频主键 -->
       <button class="btn btn-smart admin-only" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
       <button class="btn btn-poster" onclick="safeExportBattlePoster()">📸 战报海报</button>
-      <button class="btn btn-aa admin-only" onclick="openAaModal()">💰 AA结算</button>
+      <button class="btn btn-aa admin-only" onclick="openAaModal()">💰 费用结算</button>
 
       <!-- 下拉 ①：物料与分享 -->
       <div class="dropdown admin-only" onclick="toggleDropdown(this)">
-        <button class="btn dropdown-btn">📤 物料与分享 ▾</button>
+        <button class="btn dropdown-btn">📤 分享物料 ▾</button>
         <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="openSignupModal()">📢 发起报名帖</button>
-          <button class="dropdown-item" onclick="openExportScheduleModal()">📋 导出对阵文本 (羽时代/Excel)</button>
-          <button class="dropdown-item" onclick="safeExportScheduleText()">🖼️ 导出打印赛程 (A4)</button>
-          <button class="dropdown-item" onclick="exportReadOnlyHtml()">📤 导出只读防篡改版</button>
-		  <button class="dropdown-item" style="color: #0284c7; font-weight: 700;" onclick="exportPureScheduleHtml()">📱 导出选手电子赛程 (只读HTML)</button>
-          <button class="dropdown-item" style="color: #059669; font-weight: 700;" onclick="exportMatchResultHtml()">🏆 导出完赛战报与比分 (HTML)</button>
-		  <button class="dropdown-item" onclick="triggerPosterBgUpload()">🖼️ 更换战报背景底图</button>
-		  <button class="dropdown-item" style="color: #10b981; font-weight: 700;" onclick="triggerPosterQrUpload()">📱 更换战报二维码</button>
-		  <div class="dropdown-divider"></div>
-          <button class="dropdown-item" onclick="window.print()">🖨️ 浏览器打印/PDF</button>
+          <button class="dropdown-item" onclick="openSignupModal()">📢 发起报名接龙</button>
+          <button class="dropdown-item" onclick="openExportScheduleModal()">📋 复制对阵文本</button>
+          <button class="dropdown-item" onclick="safeExportScheduleText()">🖼️ 秩序册打印单</button>
+          <button class="dropdown-item" onclick="exportReadOnlyHtml()">🔒 导出防篡改版</button>
+          <button class="dropdown-item" style="color: #0284c7; font-weight: 700;" onclick="exportPureScheduleHtml()">📱 选手电子赛程</button>
+          <button class="dropdown-item" style="color: #059669; font-weight: 700;" onclick="exportMatchResultHtml()">🏆 完赛战报比分</button>
+          <button class="dropdown-item" onclick="triggerPosterBgUpload()">🎨 更换战报底图</button>
+          <button class="dropdown-item" style="color: #10b981; font-weight: 700;" onclick="triggerPosterQrUpload()">📱 更换战报扫码</button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" onclick="window.print()">🖨️ 打印为PDF</button>
         </div>
       </div>
 
       <!-- 下拉 ②：设置与数据 -->
       <div class="dropdown admin-only" onclick="toggleDropdown(this)">
-        <button class="btn dropdown-btn">⚙️ 设置与数据 ▾</button>
+        <button class="btn dropdown-btn">⚙️ 赛事设置 ▾</button>
         <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="openRulesModal()">⚙️ 规则与让分配置</button>
-          <button class="dropdown-item" onclick="triggerHeaderBgUpload()">🖼️ 更换顶部横幅底图</button>
-          <button class="dropdown-item" id="editBtn" onclick="toggleEdit()">✏️ 切换编辑模式</button>
+          <button class="dropdown-item" onclick="openRulesModal()">⚙️ 规则让分配置</button>
+          <button class="dropdown-item" onclick="triggerHeaderBgUpload()">🎨 更换横幅背景</button>
+          <button class="dropdown-item" id="editBtn" onclick="toggleEdit()">✏️ 进入编辑模式</button>
           <button class="dropdown-item" id="saveBtn" style="display:none; color:#059669;" onclick="saveAllData()">💾 保存当前修改</button>
-          <button class="dropdown-item" id="relockBtn" style="display:none;" onclick="relockReadOnlyMode()">🔒 重新锁定看板</button>
+          <button class="dropdown-item" id="relockBtn" style="display:none;" onclick="relockReadOnlyMode()">🔒 锁定赛事看板</button>
           <div class="dropdown-divider"></div>
-          <button class="dropdown-item" onclick="exportTournamentDataJson()">💾 备份赛事存档 (.json)</button>
-          <button class="dropdown-item" onclick="document.getElementById('jsonFileInput').click()">📂 导入赛事存档 (.json)</button>
+          <button class="dropdown-item" onclick="exportTournamentDataJson()">💾 备份赛事存档</button>
+          <button class="dropdown-item" onclick="document.getElementById('jsonFileInput').click()">📂 恢复赛事存档</button>
           <div class="dropdown-divider"></div>
-          <button class="dropdown-item" style="color: #b91c1c;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空所有赛程比分</button>
-          <button class="dropdown-item danger" onclick="resetData()">🔄 重置清空全部数据</button>
+          <button class="dropdown-item" style="color: #b91c1c;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空本期比分</button>
+          <button class="dropdown-item danger" onclick="resetData()">🔄 重置全部数据</button>
         </div>
       </div>
     </div>
@@ -1689,12 +1689,12 @@
           <!-- 🛠️ 赛务工具按钮组 (PC端平铺 · 移动端收纳为优雅抽屉) -->
           <div class="table-tools-group table-tools-collapsible admin-only" id="tableToolsCollapse">
             <button class="btn-inline-import" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
-            <button class="btn-inline-import" style="background:#eff6ff; color:#0284c7; border-color:#bfdbfe;" onclick="openImportScheduleModal()">📥 导入外部排阵</button>
-            <button class="btn-inline-import" style="background:#f8fafc; color:#334155; border-color:#cbd5e1;" onclick="openExportScheduleModal()">📤 导出排阵文本</button>
-            <button class="btn-inline-import" style="background:#f0fdf4; color:#047857; border-color:#86efac;" onclick="openImportScoreModal()">📋 批量导入比分</button>
-            <button class="btn-inline-import" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;" onclick="openSwapPlayerModal()">🔄 选手全局互换</button>
-            <button class="btn-inline-import" style="background:#f0fdf4; color:#059669; border-color:#bbf7d0;" onclick="exportScheduleText()">🖼️ 导出打印赛程</button>
-            <button class="btn-inline-import" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空所有比分</button>
+            <button class="btn-inline-import" style="background:#eff6ff; color:#0284c7; border-color:#bfdbfe;" onclick="openImportScheduleModal()">📥 导入外部赛程</button>
+            <button class="btn-inline-import" style="background:#f8fafc; color:#334155; border-color:#cbd5e1;" onclick="openExportScheduleModal()">📤 导出赛程文本</button>
+            <button class="btn-inline-import" style="background:#f0fdf4; color:#047857; border-color:#86efac;" onclick="openImportScoreModal()">📋 批量录入比分</button>
+            <button class="btn-inline-import" style="background:#fff7ed; color:#c2410c; border-color:#fed7aa;" onclick="openSwapPlayerModal()">🔄 选手全局对调</button>
+            <button class="btn-inline-import" style="background:#f0fdf4; color:#059669; border-color:#bbf7d0;" onclick="exportScheduleText()">🖼️ 秩序册打印单</button>
+            <button class="btn-inline-import" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空本期比分</button>
           </div>
         </div>
         <span class="table-header-tip">点击选手胶囊可高亮追踪个人全部场次</span>
@@ -7206,12 +7206,12 @@ ${listStr.trim()}`;
     const editBtn = document.getElementById('editBtn'), saveBtn = document.getElementById('saveBtn');
     if (isEditing) {
       document.body.classList.add('is-editing');
-      editBtn.innerText = '🔒 退出编辑'; editBtn.style.background = '#64748b';
+      editBtn.innerText = '🔒 退出编辑模式'; editBtn.style.background = '#64748b';
       saveBtn.style.display = 'inline-flex';
       document.querySelectorAll('.editable').forEach(el => el.setAttribute('contenteditable', 'true'));
     } else {
       document.body.classList.remove('is-editing');
-      editBtn.innerText = '✏️ 切换编辑模式'; editBtn.style.background = '#3b82f6';
+      editBtn.innerText = '✏️ 进入编辑模式'; editBtn.style.background = '#3b82f6';
       saveBtn.style.display = 'none';
       document.querySelectorAll('.editable').forEach(el => el.removeAttribute('contenteditable'));
       saveAllData(false);
