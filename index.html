@@ -211,12 +211,59 @@
       border: 1px solid #e2e8f0;
     }
 
-    /* 📱 移动端专属吸顶分段 Tab 控制器 (类原生 App 体验) */
+    /* 📱 移动端专属吸顶分段 Tab 控制器 */
     .mobile-admin-tab-wrap {
+      display: none;
+    }
+
+    /* 📱 移动端纤细进度指示胶囊 */
+    .mobile-progress-capsule {
+      display: none;
+    }
+
+    /* 📱 方案 A：移动端底部悬浮微晶操作中岛 (iOS Floating Island Dock) */
+    .mobile-floating-dock {
       display: none; /* 桌面端隐藏 */
     }
 
     @media (max-width: 768px) {
+      /* 移动端顶部隐藏笨重 toolbar，底部中岛全面接管 */
+      .toolbar {
+        display: none !important;
+      }
+
+      /* 底部防遮挡安全留白 */
+      body {
+        padding-bottom: 96px !important;
+      }
+
+      /* 移动端纤细进度胶囊 */
+      .mobile-progress-capsule {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 8px 14px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      }
+      .mobile-progress-capsule .progress-wrap {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-main);
+      }
+      .mobile-progress-capsule .progress-bar-bg {
+        width: 130px;
+        height: 6px;
+      }
+
+      /* 移动端吸顶分段 Tab */
       .mobile-admin-tab-wrap {
         display: block;
         position: sticky;
@@ -253,9 +300,7 @@
         transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
         -webkit-tap-highlight-color: transparent;
       }
-      .mobile-admin-tab-btn:active {
-        transform: scale(0.97);
-      }
+      .mobile-admin-tab-btn:active { transform: scale(0.97); }
       .mobile-admin-tab-btn.active {
         background: linear-gradient(135deg, #065f46 0%, #042f2e 100%);
         color: #ffffff;
@@ -273,18 +318,95 @@
         background: rgba(253, 224, 71, 0.25);
         color: #fde047;
       }
-      /* 移动端 Tab 面板动态显隐 */
+
       .mobile-panel-schedule.is-tab-hidden,
       .mobile-panel-leaderboard.is-tab-hidden {
         display: none !important;
       }
-      /* 隐藏冗余的移动端悬浮电梯，由吸顶分段 Tab 全面接管 */
       .mobile-floating-elevator {
         display: none !important;
       }
+
+      /* 📱 底部悬浮微晶中岛 (iOS Floating Island Dock) */
+      .mobile-floating-dock {
+        display: flex;
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 900;
+        align-items: center;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 99px;
+        padding: 6px 12px;
+        box-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        user-select: none;
+        max-width: 95vw;
+      }
+      .dock-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        background: transparent;
+        border: none;
+        color: #ffffff;
+        padding: 4px 8px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 10.5px;
+        font-weight: 700;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .dock-btn:active {
+        transform: scale(0.92);
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .dock-btn .dock-icon {
+        font-size: 16px;
+        line-height: 1.1;
+      }
+      .dock-btn.highlight {
+        color: #34d399;
+      }
+      /* 底部中岛呼出的下拉菜单向上弹出 (Pop-Up) */
+      .mobile-floating-dock .dropdown {
+        position: relative;
+      }
+      .mobile-floating-dock .dropdown-menu {
+        top: auto !important;
+        bottom: calc(100% + 14px) !important;
+        right: -10px !important;
+        left: auto !important;
+        min-width: 215px;
+        box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.12);
+        background: rgba(15, 23, 42, 0.96);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(52, 211, 153, 0.3);
+      }
+      .mobile-floating-dock .dropdown-item {
+        color: #e2e8f0;
+        font-size: 13px;
+        padding: 9px 12px;
+      }
+      .mobile-floating-dock .dropdown-item:hover,
+      .mobile-floating-dock .dropdown-item:active {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+      }
+      .mobile-floating-dock .dropdown-divider {
+        background: rgba(255, 255, 255, 0.14);
+      }
     }
 
-    /* =================== 头部主视觉横幅 (顶级翡翠极光 · 运动微晶旗舰版) =================== */
+    /* =================== 头部主视觉横幅 =================== */
     .header {
       position: relative;
       overflow: hidden;
@@ -1628,69 +1750,9 @@
 
 <div class="container">
 
-  <!-- 顶部赛事指挥舱 -->
-  <div class="toolbar">
-    <div class="toolbar-left">
-      <div class="progress-wrap">
-        <span id="progressText">完赛进度: 0 / 0 场</span>
-        <div class="progress-bar-bg">
-          <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="toolbar-actions">
-      <!-- 核心高频主键 (2×3 完美对称布局) -->
-      <button class="btn btn-smart admin-only" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
-      <button class="btn btn-poster" onclick="safeExportBattlePoster()">📸 战报海报</button>
-      <button class="btn btn-aa admin-only" onclick="openAaModal()">💰 费用结算</button>
-      <button class="btn btn-aa admin-only" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);" onclick="switchToLeaderboardTab()">🏆 实时榜单</button>
-
-      <!-- 下拉 ①：物料与分享 -->
-      <div class="dropdown admin-only" onclick="toggleDropdown(this)">
-        <button class="btn dropdown-btn">📤 分享物料 ▾</button>
-        <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="openSignupModal()">📢 发起报名接龙</button>
-          <button class="dropdown-item" onclick="openExportScheduleModal()">📋 复制对阵文本</button>
-          <button class="dropdown-item" onclick="safeExportScheduleText()">🖼️ 秩序册打印单</button>
-          <button class="dropdown-item" onclick="exportReadOnlyHtml()">🔒 导出防篡改版</button>
-          <button class="dropdown-item" style="color: #0284c7; font-weight: 700;" onclick="exportPureScheduleHtml()">📱 选手电子赛程</button>
-          <button class="dropdown-item" style="color: #059669; font-weight: 700;" onclick="exportMatchResultHtml()">🏆 完赛战报比分</button>
-          <button class="dropdown-item" onclick="triggerPosterBgUpload()">🎨 更换战报底图</button>
-          <button class="dropdown-item" style="color: #10b981; font-weight: 700;" onclick="triggerPosterQrUpload()">📱 更换战报扫码</button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" onclick="window.print()">🖨️ 打印为PDF</button>
-        </div>
-      </div>
-
-      <!-- 下拉 ②：设置与数据 -->
-      <div class="dropdown admin-only" onclick="toggleDropdown(this)">
-        <button class="btn dropdown-btn">⚙️ 赛事设置 ▾</button>
-        <div class="dropdown-menu">
-          <button class="dropdown-item" onclick="openRulesModal()">⚙️ 规则让分配置</button>
-          <button class="dropdown-item" onclick="triggerHeaderBgUpload()">🎨 更换横幅背景</button>
-          <button class="dropdown-item" id="editBtn" onclick="toggleEdit()">✏️ 进入编辑模式</button>
-          <button class="dropdown-item" id="saveBtn" style="display:none; color:#059669;" onclick="saveAllData()">💾 保存当前修改</button>
-          <button class="dropdown-item" id="relockBtn" style="display:none;" onclick="relockReadOnlyMode()">🔒 锁定赛事看板</button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" onclick="exportTournamentDataJson()">💾 备份赛事存档</button>
-          <button class="dropdown-item" onclick="document.getElementById('jsonFileInput').click()">📂 恢复赛事存档</button>
-          <div class="dropdown-divider"></div>
-          <button class="dropdown-item" style="color: #b91c1c;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空本期比分</button>
-          <button class="dropdown-item danger" onclick="resetData()">🔄 重置全部数据</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <input type="file" id="logoFileInput" accept="image/*" style="display:none;" onchange="handleLogoUpload(event)">
-  <input type="file" id="footerLogoFileInput" accept="image/*" style="display:none;" onchange="handleFooterLogoUpload(event)">
-  <input type="file" id="jsonFileInput" accept=".json" style="display:none;" onchange="importTournamentDataJson(event)">
-  <input type="file" id="posterBgFileInput" accept="image/*" style="display:none;" onchange="handlePosterBgUpload(event)">
-  <input type="file" id="headerBgFileInput" accept="image/*" style="display:none;" onchange="handleHeaderBgUpload(event)">
-  <input type="file" id="posterQrFileInput" accept="image/*" style="display:none;" onchange="handlePosterQrUpload(event)">
-		  <div id="editable-content">
-    <div class="card header">
+  <div id="editable-content">
+    <!-- 👑 品牌第一印象沉浸顶置 (Logo + 品牌名 + 标语) -->
+    <div class="card header" style="margin-bottom: 14px;">
       <div class="header-inner">
         <!-- 悬浮微晶中岛 -->
         <div class="brand-section">
@@ -1707,7 +1769,71 @@
       </div>
     </div>
 
-    <!-- 📱 移动端专属：规则卡片折叠条 (PC端自适应隐藏) -->
+    <!-- 📱 移动端专属：纤细极光进度指示胶囊 -->
+    <div class="mobile-progress-capsule">
+      <div class="progress-wrap">
+        <span id="mobileProgressText">完赛进度: 0 / 0 场</span>
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="mobileProgressBarFill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 🖥️ 桌面端赛事指挥舱 (移动端自动隐藏，由底部悬浮微晶中岛全面接管) -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="progress-wrap">
+          <span id="progressText">完赛进度: 0 / 0 场</span>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <!-- 核心高频主键 -->
+        <button class="btn btn-smart admin-only" onclick="openSmartScheduleModal()">⚡ 智能排阵</button>
+        <button class="btn btn-poster" onclick="safeExportBattlePoster()">📸 战报海报</button>
+        <button class="btn btn-aa admin-only" onclick="openAaModal()">💰 费用结算</button>
+
+        <!-- 下拉 ①：分享物料 -->
+        <div class="dropdown admin-only" onclick="toggleDropdown(this)">
+          <button class="btn dropdown-btn">📤 分享物料 ▾</button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" onclick="openSignupModal()">📢 发起报名接龙</button>
+            <button class="dropdown-item" onclick="openExportScheduleModal()">📋 复制对阵文本</button>
+            <button class="dropdown-item" onclick="safeExportScheduleText()">🖼️ 秩序册打印单</button>
+            <button class="dropdown-item" onclick="exportReadOnlyHtml()">🔒 导出防篡改版</button>
+            <button class="dropdown-item" style="color: #0284c7; font-weight: 700;" onclick="exportPureScheduleHtml()">📱 选手电子赛程</button>
+            <button class="dropdown-item" style="color: #059669; font-weight: 700;" onclick="exportMatchResultHtml()">🏆 完赛战报比分</button>
+            <button class="dropdown-item" onclick="triggerPosterBgUpload()">🎨 更换战报底图</button>
+            <button class="dropdown-item" style="color: #10b981; font-weight: 700;" onclick="triggerPosterQrUpload()">📱 更换战报扫码</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" onclick="window.print()">🖨️ 打印为PDF</button>
+          </div>
+        </div>
+
+        <!-- 下拉 ②：赛事设置 -->
+        <div class="dropdown admin-only" onclick="toggleDropdown(this)">
+          <button class="btn dropdown-btn">⚙️ 赛事设置 ▾</button>
+          <div class="dropdown-menu">
+            <button class="dropdown-item" onclick="openRulesModal()">⚙️ 规则让分配置</button>
+            <button class="dropdown-item" onclick="triggerHeaderBgUpload()">🎨 更换横幅背景</button>
+            <button class="dropdown-item" id="editBtn" onclick="toggleEdit()">✏️ 进入编辑模式</button>
+            <button class="dropdown-item" id="saveBtn" style="display:none; color:#059669;" onclick="saveAllData()">💾 保存当前修改</button>
+            <button class="dropdown-item" id="relockBtn" style="display:none;" onclick="relockReadOnlyMode()">🔒 锁定赛事看板</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" onclick="exportTournamentDataJson()">💾 备份赛事存档</button>
+            <button class="dropdown-item" onclick="document.getElementById('jsonFileInput').click()">📂 恢复赛事存档</button>
+            <div class="dropdown-divider"></div>
+            <button class="dropdown-item" style="color: #b91c1c;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空本期比分</button>
+            <button class="dropdown-item danger" onclick="resetData()">🔄 重置全部数据</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 📱 移动端专属：规则卡片轻量折叠条 -->
     <div class="mobile-rules-bar" id="mobileRulesBar" onclick="toggleMobileRules()">
       <span>📌 赛事规则、特殊让分与奖惩契约</span>
       <span class="rules-arrow" id="mobileRulesArrow">展开 ▾</span>
@@ -2306,6 +2432,60 @@
     <div class="modal-footer" style="justify-content: space-between;">
       <button class="btn btn-ghost" onclick="closeImagePreviewModal()">关闭</button>
       <button class="btn btn-smart" id="imageDownloadBtn" onclick="triggerDirectDownload()">⬇️ 本地下载图片</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📱 方案 A：移动端底部悬浮微晶操作中岛 (iOS Floating Island Dock · 原生App质感) -->
+<div class="mobile-floating-dock admin-only">
+  <button type="button" class="dock-btn highlight" onclick="openSmartScheduleModal()">
+    <span class="dock-icon">⚡</span>
+    <span>排阵</span>
+  </button>
+  <button type="button" class="dock-btn" onclick="safeExportBattlePoster()">
+    <span class="dock-icon">📸</span>
+    <span>战报</span>
+  </button>
+  <button type="button" class="dock-btn" onclick="openAaModal()">
+    <span class="dock-icon">💰</span>
+    <span>结算</span>
+  </button>
+
+  <!-- 底部微晶上拉菜单 ①：物料 -->
+  <div class="dropdown" onclick="toggleDropdown(this)">
+    <button type="button" class="dock-btn">
+      <span class="dock-icon">📤</span>
+      <span>物料 ▾</span>
+    </button>
+    <div class="dropdown-menu">
+      <button class="dropdown-item" onclick="openSignupModal()">📢 发起报名接龙</button>
+      <button class="dropdown-item" onclick="openExportScheduleModal()">📋 复制对阵文本</button>
+      <button class="dropdown-item" onclick="safeExportScheduleText()">🖼️ 秩序册打印单</button>
+      <button class="dropdown-item" onclick="exportReadOnlyHtml()">🔒 导出防篡改版</button>
+      <button class="dropdown-item" style="color: #38bdf8;" onclick="exportPureScheduleHtml()">📱 选手电子赛程</button>
+      <button class="dropdown-item" style="color: #34d399;" onclick="exportMatchResultHtml()">🏆 完赛战报比分</button>
+      <button class="dropdown-item" onclick="triggerPosterBgUpload()">🎨 更换战报底图</button>
+      <button class="dropdown-item" style="color: #34d399;" onclick="triggerPosterQrUpload()">📱 更换战报扫码</button>
+      <div class="dropdown-divider"></div>
+      <button class="dropdown-item" onclick="window.print()">🖨️ 打印为PDF</button>
+    </div>
+  </div>
+
+  <!-- 底部微晶上拉菜单 ②：设置 -->
+  <div class="dropdown" onclick="toggleDropdown(this)">
+    <button type="button" class="dock-btn">
+      <span class="dock-icon">⚙️</span>
+      <span>设置 ▾</span>
+    </button>
+    <div class="dropdown-menu">
+      <button class="dropdown-item" onclick="openRulesModal()">⚙️ 规则让分配置</button>
+      <button class="dropdown-item" onclick="triggerHeaderBgUpload()">🎨 更换横幅背景</button>
+      <button class="dropdown-item" onclick="toggleEdit()">✏️ 进入编辑模式</button>
+      <button class="dropdown-item" onclick="exportTournamentDataJson()">💾 备份赛事存档</button>
+      <button class="dropdown-item" onclick="document.getElementById('jsonFileInput').click()">📂 恢复赛事存档</button>
+      <div class="dropdown-divider"></div>
+      <button class="dropdown-item" style="color: #fca5a5;" onclick="safeAction('清空比分', clearAllScores)">🧹 清空本期比分</button>
+      <button class="dropdown-item" style="color: #ef4444;" onclick="resetData()">🔄 重置全部数据</button>
     </div>
   </div>
 </div>
@@ -4700,6 +4880,12 @@
     document.getElementById('progressText').innerText = `完赛进度: ${completedMatches} / ${totalMatches} 场`;
     const pct = totalMatches > 0 ? Math.round((completedMatches / totalMatches) * 100) : 0;
     document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+    // 📱 移动端极光进度指示条实时联动
+    const mText = document.getElementById('mobileProgressText');
+    const mFill = document.getElementById('mobileProgressBarFill');
+    if (mText) mText.innerText = `完赛进度: ${completedMatches} / ${totalMatches} 场`;
+    if (mFill) mFill.style.width = `${pct}%`;
 
     const tbody = document.getElementById('leaderboardBody');
     const mobileList = document.getElementById('mobileLeaderboardList');
