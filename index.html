@@ -4851,16 +4851,8 @@
     const rules = appState?.rulesConfig || { rewardCount: 3, penaltyCount: 3, rewardText: '获赠下午茶' };
     const vipRaw = appState?.vipNames || (document.getElementById('vipNamesInput') ? document.getElementById('vipNamesInput').value : '');
     // 🟢 替换为以下新代码：
+    // 👑 荣誉顺延：严格以看板【👑 荣誉顺延】输入框为唯一准则（自由指定谁让渡奖励）
     const vipList = parseRosterList(vipRaw).map(s => s.toLowerCase());
-
-    // 👑 自动荣誉顺延继承：凡在 handicapPlayers 中分值 > 0 的选手自动列入荣誉顺延名单
-    const weightMap = rules.handicapPlayers || parseHandicapWeightMap(rules.handicapPlayer, rules.handicapMen || 8);
-    Object.entries(weightMap).forEach(([pName, pScore]) => {
-      if (pScore > 0) {
-        const lowerName = pName.toLowerCase();
-        if (!vipList.includes(lowerName)) vipList.push(lowerName);
-      }
-    });
 
     let rewardQuota = rules.rewardCount !== undefined ? rules.rewardCount : 3;
     const totalCount = ranked.length;
@@ -6664,12 +6656,9 @@ ${listStr.trim()}`;
 
     // 2️⃣ 右卡片【赛后奖惩机制】：与荣誉顺延名单 + 专属种子池全域打通
     const activeVipInput = document.getElementById('vipNamesInput');
+    // 🟢 替换为以下新代码：
     const deferVipRaw = (activeVipInput ? activeVipInput.value : (appState.vipNames || '')).trim();
     const deferVipList = parseRosterList(deferVipRaw);
-    
-    Object.keys(weightMap).forEach(p => {
-      if (!deferVipList.includes(p)) deferVipList.push(p);
-    });
     const deferVipStr = deferVipList.length > 0 ? deferVipList.join('、') : '';
 
     const vipTipHtml = (deferVipList.length > 0) 
