@@ -5297,33 +5297,42 @@
             ctx.fillText(`第 ${matchNum} 场`, boxLeft + 18, rowTopY);
 
             // 🟢 替换为以下新代码：
-            // 🎯 核心升级：专属负荷分矩阵两队净差精算算法
+            // 🎯 核心升级：以特选种子组直观冠名（彻底摒弃抽象不可查的红蓝队）
             const rulesCfg = appState?.rulesConfig || {};
             const weightMap = rulesCfg.handicapPlayers || parseHandicapWeightMap(rulesCfg.handicapPlayer, rulesCfg.handicapMen || 8);
 
             const t1Players = extractPlayersFromTeam(match.t1);
             const t2Players = extractPlayersFromTeam(match.t2);
 
-            const getTeamWeight = (pList) => {
-              return pList.reduce((sum, p) => {
-                const targetKey = Object.keys(weightMap).find(k => k.toLowerCase() === p.toLowerCase());
-                return sum + (targetKey ? (weightMap[targetKey] || 0) : 0);
-              }, 0);
+            const getPlayerWeight = (p) => {
+              const targetKey = Object.keys(weightMap).find(k => k.toLowerCase() === p.toLowerCase());
+              return targetKey ? (weightMap[targetKey] || 0) : 0;
             };
 
-            const w1 = getTeamWeight(t1Players);
-            const w2 = getTeamWeight(t2Players);
+            const t1Seeds = t1Players.filter(p => getPlayerWeight(p) > 0);
+            const t2Seeds = t2Players.filter(p => getPlayerWeight(p) > 0);
+
+            const w1 = t1Players.reduce((sum, p) => sum + getPlayerWeight(p), 0);
+            const w2 = t2Players.reduce((sum, p) => sum + getPlayerWeight(p), 0);
             const netGap = Math.abs(w1 - w2);
 
             let handicapTip = '';
             if (w1 === 0 && w2 === 0) {
               handicapTip = '';
             } else if (w1 === w2) {
-              handicapTip = '负荷均等 (0:0平开)';
+              handicapTip = '双方种子抵消，0:0 平开';
             } else if (w1 > w2) {
-              handicapTip = `蓝队以 ${netGap}:0 开局 (让${netGap}分)`;
+              const seedNames = t1Seeds.length > 0 ? t1Seeds.join('/') : match.t1;
+              const isNet = t2Seeds.length > 0;
+              handicapTip = isNet 
+                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
             } else {
-              handicapTip = `红队以 ${netGap}:0 开局 (让${netGap}分)`;
+              const seedNames = t2Seeds.length > 0 ? t2Seeds.join('/') : match.t2;
+              const isNet = t1Seeds.length > 0;
+              handicapTip = isNet 
+                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
             }
 
             if (handicapTip) {
