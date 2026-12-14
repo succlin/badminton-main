@@ -2668,6 +2668,30 @@
     return false;
   });
 
+  // 🟢 替换为以下新代码：
+
+  /* ==========================================================================
+     ⚡ 多级种子专属负荷分矩阵解析器 (支持 阿达:12, 阿尧:8 / 兼容纯名字)
+     ========================================================================== */
+  function parseHandicapWeightMap(rawInput, fallbackScore = 8) {
+    const map = {};
+    if (!rawInput) return map;
+    const tokens = String(rawInput).split(/[,，、\n\r\t;/；]+/).map(s => s.trim()).filter(Boolean);
+    tokens.forEach(tok => {
+      if (tok.includes(':') || tok.includes('：')) {
+        const parts = tok.split(/[:：]/).map(p => p.trim());
+        const name = parts[0];
+        const score = parseInt(parts[1], 10);
+        if (name) {
+          map[name] = !isNaN(score) ? Math.max(0, score) : fallbackScore;
+        }
+      } else if (tok) {
+        map[tok] = fallbackScore;
+      }
+    });
+    return map;
+  }
+
   /* ==========================================================================
      🛡️ 防御装甲 2：状态防塌陷自愈器 (State Sanitizer)
      无论 localStorage 或只读注入的数据如何残缺，强制自动修补兜底，彻底杜绝空指针雪崩
@@ -2680,7 +2704,7 @@
     s.schedule = Array.isArray(s.schedule) ? s.schedule : [];
     s.courtCount = (s.courtCount === 1) ? 1 : 2;
     s.tournamentEdition = (typeof s.tournamentEdition === 'string' && s.tournamentEdition.trim()) ? s.tournamentEdition.trim() : '第 1 期';
-    s.vipNames = (typeof s.vipNames === 'string') ? s.vipNames : '达哥, Soda';
+    s.vipNames = (typeof s.vipNames === 'string') ? s.vipNames : '种子选手';
     s.adminPwd = (s.adminPwd !== undefined) ? String(s.adminPwd) : '5879';
     s.adminPwdHash = s.adminPwdHash || '';
     s.texts = (s.texts && typeof s.texts === 'object') ? s.texts : {};
@@ -2690,6 +2714,7 @@
     const defaultRules = {
       pointsCap: '15分制（抢15）',
       handicapPlayer: '种子选手',
+      handicapPlayers: { '种子选手': 8 },
       handicapMix: 10,
       handicapMen: 8,
       genderMixVsWomen: 3,
@@ -2701,9 +2726,17 @@
     };
     s.rulesConfig = { ...defaultRules, ...(s.rulesConfig || {}) };
 
-    // 🛡️ 自动清洗并自愈浏览器本地历史缓存中遗留的旧人名
+    // 🛡️ 专属负荷分矩阵自愈同步：确保 handicapPlayers 字典与字符串严格互通
+    if (!s.rulesConfig.handicapPlayers || typeof s.rulesConfig.handicapPlayers !== 'object') {
+      s.rulesConfig.handicapPlayers = parseHandicapWeightMap(s.rulesConfig.handicapPlayer, s.rulesConfig.handicapMen || 8);
+    } else if (!s.rulesConfig.handicapPlayer) {
+      s.rulesConfig.handicapPlayer = Object.entries(s.rulesConfig.handicapPlayers)
+        .map(([n, sc]) => `${n}:${sc}`).join(', ');
+    }
+
     if (s.rulesConfig.handicapPlayer === '达哥' || s.rulesConfig.handicapPlayer === '达, 尧') {
       s.rulesConfig.handicapPlayer = '种子选手';
+      s.rulesConfig.handicapPlayers = { '种子选手': 8 };
     }
     if (s.vipNames === '达哥, Soda' || s.vipNames === '达哥') {
       s.vipNames = '种子选手';
@@ -4817,7 +4850,17 @@
 
     const rules = appState?.rulesConfig || { rewardCount: 3, penaltyCount: 3, rewardText: '获赠下午茶' };
     const vipRaw = appState?.vipNames || (document.getElementById('vipNamesInput') ? document.getElementById('vipNamesInput').value : '');
+    // 🟢 替换为以下新代码：
     const vipList = parseRosterList(vipRaw).map(s => s.toLowerCase());
+
+    // 👑 自动荣誉顺延继承：凡在 handicapPlayers 中分值 > 0 的选手自动列入荣誉顺延名单
+    const weightMap = rules.handicapPlayers || parseHandicapWeightMap(rules.handicapPlayer, rules.handicapMen || 8);
+    Object.entries(weightMap).forEach(([pName, pScore]) => {
+      if (pScore > 0) {
+        const lowerName = pName.toLowerCase();
+        if (!vipList.includes(lowerName)) vipList.push(lowerName);
+      }
+    });
 
     let rewardQuota = rules.rewardCount !== undefined ? rules.rewardCount : 3;
     const totalCount = ranked.length;
@@ -5253,35 +5296,34 @@
             ctx.textBaseline = 'middle';
             ctx.fillText(`第 ${matchNum} 场`, boxLeft + 18, rowTopY);
 
-            // 提取让分文本（400 纤细雅致体，不喧宾夺主）
+            // 🟢 替换为以下新代码：
+            // 🎯 核心升级：专属负荷分矩阵两队净差精算算法
             const rulesCfg = appState?.rulesConfig || {};
-            const vipsRaw = (rulesCfg.handicapPlayer || appState?.vipNames || '').trim();
-            const vipsList = parseRosterList(vipsRaw).map(v => v.toLowerCase());
-            const hMen = rulesCfg.handicapMen !== undefined ? rulesCfg.handicapMen : 8;
-            const hDual = rulesCfg.handicapDual !== undefined ? rulesCfg.handicapDual : 14;
+            const weightMap = rulesCfg.handicapPlayers || parseHandicapWeightMap(rulesCfg.handicapPlayer, rulesCfg.handicapMen || 8);
 
             const t1Players = extractPlayersFromTeam(match.t1);
             const t2Players = extractPlayersFromTeam(match.t2);
 
-            const getHitVips = (pList) => pList.filter(p => {
-              const pl = p.toLowerCase();
-              return vipsList.some(v => v === pl || v.includes(pl) || pl.includes(v));
-            });
+            const getTeamWeight = (pList) => {
+              return pList.reduce((sum, p) => {
+                const targetKey = Object.keys(weightMap).find(k => k.toLowerCase() === p.toLowerCase());
+                return sum + (targetKey ? (weightMap[targetKey] || 0) : 0);
+              }, 0);
+            };
 
-            const t1Hits = getHitVips(t1Players);
-            const t2Hits = getHitVips(t2Players);
-            const c1 = t1Hits.length;
-            const c2 = t2Hits.length;
+            const w1 = getTeamWeight(t1Players);
+            const w2 = getTeamWeight(t2Players);
+            const netGap = Math.abs(w1 - w2);
 
             let handicapTip = '';
-            if (c1 === 2 && c2 === 0 || c1 === 0 && c2 === 2) {
-              handicapTip = `双高合体让 ${hDual} 分`;
-            } else if (c1 > c2) {
-              handicapTip = `${t1Hits[0] || '种子'}组让 ${hMen} 分`;
-            } else if (c2 > c1) {
-              handicapTip = `${t2Hits[0] || '种子'}组让 ${hMen} 分`;
-            } else if (c1 > 0 && c2 > 0 && c1 === c2) {
-              handicapTip = `高手平开 (0:0)`;
+            if (w1 === 0 && w2 === 0) {
+              handicapTip = '';
+            } else if (w1 === w2) {
+              handicapTip = '负荷均等 (0:0平开)';
+            } else if (w1 > w2) {
+              handicapTip = `蓝队以 ${netGap}:0 开局 (让${netGap}分)`;
+            } else {
+              handicapTip = `红队以 ${netGap}:0 开局 (让${netGap}分)`;
             }
 
             if (handicapTip) {
@@ -6583,39 +6625,42 @@ ${listStr.trim()}`;
   }
 
   // =================== 📌 动态规则卡片 ===================
+  // 🟢 替换为以下新代码：
   function renderRulesCards() {
     const container = document.getElementById('infoGridContainer');
     if (!container) return;
 
     if (!appState.rulesConfig) appState.rulesConfig = {};
     const c = appState.rulesConfig;
-    if (c.handicapDual === undefined) c.handicapDual = 14;
 
-    // 1️⃣ 左卡片【让分种子高手】：独立读取 rulesConfig.handicapPlayer，不受荣誉顺延干扰
-    const handicapRaw = (c.handicapPlayer !== undefined ? c.handicapPlayer : '种子选手').trim();
-    const handicapList = parseRosterList(handicapRaw);
-    const handicapNamesStr = handicapList.length > 0 ? handicapList.join('、') : '无';
+    // 1️⃣ 左卡片【专属负荷分种子】：优先使用专属字典 handicapPlayers
+    const weightMap = c.handicapPlayers && Object.keys(c.handicapPlayers).length > 0
+      ? c.handicapPlayers
+      : parseHandicapWeightMap(c.handicapPlayer, c.handicapMen || 8);
 
-    const singleMenGap = c.handicapMen !== undefined ? c.handicapMen : 8;
-    const singleMixGap = c.handicapMix !== undefined ? c.handicapMix : 10;
-    const singleDetailText = (singleMenGap === singleMixGap) 
-      ? `组男双 / 混双统一让 <strong>${singleMenGap} 分</strong>（对方 ${singleMenGap}:0 开局）` 
-      : `组男双让 <strong>${singleMenGap} 分</strong>，组混双让 <strong>${singleMixGap} 分</strong>（对方开局领先）`;
+    const weightEntries = Object.entries(weightMap);
+    const handicapDetailsStr = weightEntries.length > 0
+      ? weightEntries.map(([name, score]) => `${escapeHtml(name)} <span style="color:#047857; font-weight:800;">(+${score}分)</span>`).join('、')
+      : '无专属种子';
 
     let handicapHtml = `• <strong>赛制基准</strong>：采用 <strong>${escapeHtml(c.pointsCap || '15分制（抢15）')}</strong>，率先达标者胜。<br>`;
     handicapHtml += `
       • <strong>基础男女让分</strong>：男双让女双 <strong>${c.genderMenVsWomen || 0} 分</strong>；混双让女双 <strong>${c.genderMixVsWomen || 0} 分</strong>。<br>
-      • <strong>👑 特选【种子高手】</strong>：<span style="color:#b45309; font-weight:800;">${escapeHtml(handicapNamesStr)}</span><br>
-      • <strong>🏸 让分规则明细：</strong><br>
-      &nbsp;&nbsp;1️⃣ <strong>1 个高手组队（对面无高手 · 1对0）</strong>：${singleDetailText}<br>
-      &nbsp;&nbsp;2️⃣ <strong>两个高手组队合体（对面无高手 · 2对0）</strong>：统一让 <strong>${c.handicapDual || 14} 分</strong>（对方 ${c.handicapDual || 14}:0 开局）<br>
-      &nbsp;&nbsp;3️⃣ <strong>两边都有高手（隔网相遇）</strong>：高手人数相同（1对1 或 2对2）<strong>0:0 平开不让分</strong>；人数 2对1 抵消后按单高手让分。
+      • <strong>👑 特选【负重种子分档】</strong>：<span style="color:#b45309; font-weight:800;">${handicapDetailsStr}</span><br>
+      • <strong>🏸 专属负荷精算法则：</strong><br>
+      &nbsp;&nbsp;1️⃣ <strong>双打团队负重累计</strong>：每队负重 = 登场两位选手的专属负荷分之和（非种子为0）；<br>
+      &nbsp;&nbsp;2️⃣ <strong>两队负重净差开局</strong>：团队负荷少的一方，开局直接获得<strong>【两队负荷分净差值】</strong>领先；<br>
+      &nbsp;&nbsp;3️⃣ <strong>合体/隔网精算自愈</strong>：双方均有种子时只让差额分；负荷相同 <strong>0:0 平开</strong>！
     `;
 
-    // 2️⃣ 右卡片【赛后奖惩机制】：仅与“👑 荣誉顺延”联动，并剔除“特选球星”字样
+    // 2️⃣ 右卡片【赛后奖惩机制】：与荣誉顺延名单 + 专属种子池全域打通
     const activeVipInput = document.getElementById('vipNamesInput');
     const deferVipRaw = (activeVipInput ? activeVipInput.value : (appState.vipNames || '')).trim();
     const deferVipList = parseRosterList(deferVipRaw);
+    
+    Object.keys(weightMap).forEach(p => {
+      if (!deferVipList.includes(p)) deferVipList.push(p);
+    });
     const deferVipStr = deferVipList.length > 0 ? deferVipList.join('、') : '';
 
     const vipTipHtml = (deferVipList.length > 0) 
@@ -6629,7 +6674,7 @@ ${listStr.trim()}`;
           <button class="btn admin-only" style="padding:2px 8px; font-size:11px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;" onclick="openRulesModal()">⚙️ 修改</button>
         </div>
         <div class="badge-buff">${handicapHtml}</div>
-        <p style="font-size: 13px; color: var(--text-muted);">* 对阵双方各执让分，登场前请核对双方高手人数，以净差值为准。</p>
+        <p style="font-size: 13px; color: var(--text-muted);">* 对阵双方各执让分，登场前请核对双方选手专属负重值，以净差值为准。</p>
       </div>
 
       <div class="card info-card">
@@ -6654,7 +6699,6 @@ ${listStr.trim()}`;
     if (isLockedMode) return;
     const c = appState.rulesConfig || {};
 
-    // 智能自愈回显赛制下拉选择
     const pointsSelect = document.getElementById('cfgPointsCap');
     if (pointsSelect) {
       const curCap = (c.pointsCap || '21分制（抢21）').trim();
@@ -6673,7 +6717,19 @@ ${listStr.trim()}`;
       }
     }
 
-    document.getElementById('cfgHandicapPlayer').value = c.handicapPlayer !== undefined ? c.handicapPlayer : '种子选手';
+    let formattedSeedStr = '';
+    if (c.handicapPlayers && Object.keys(c.handicapPlayers).length > 0) {
+      formattedSeedStr = Object.entries(c.handicapPlayers).map(([k, v]) => `${k}:${v}`).join(', ');
+    } else {
+      formattedSeedStr = c.handicapPlayer !== undefined ? c.handicapPlayer : '种子选手:8';
+    }
+
+    const handicapInput = document.getElementById('cfgHandicapPlayer');
+    if (handicapInput) {
+      handicapInput.value = formattedSeedStr;
+      handicapInput.placeholder = '例: 阿达:12, 阿尧:8 (未填分则默认下方分值)';
+    }
+
     document.getElementById('cfgHandicapDual').value = c.handicapDual !== undefined ? c.handicapDual : 14;
     document.getElementById('cfgHandicapMix').value = c.handicapMix !== undefined ? c.handicapMix : 10;
     document.getElementById('cfgHandicapMen').value = c.handicapMen !== undefined ? c.handicapMen : 8;
@@ -6684,7 +6740,6 @@ ${listStr.trim()}`;
     document.getElementById('cfgPenaltyCount').value = c.penaltyCount !== undefined ? c.penaltyCount : 3;
     document.getElementById('cfgPenaltyText').value = c.penaltyText || '全额承包优胜者的下午茶赞助款！';
 
-    // 🏛️ 读取印章配置（自愈保障）
     const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
@@ -6699,12 +6754,17 @@ ${listStr.trim()}`;
   }
 
   function saveRulesConfig() {
+    const rawSeedStr = document.getElementById('cfgHandicapPlayer').value.trim();
+    const baseMenGap = parseInt(document.getElementById('cfgHandicapMen').value, 10) || 8;
+    const parsedWeightMap = parseHandicapWeightMap(rawSeedStr, baseMenGap);
+
     appState.rulesConfig = {
       pointsCap: document.getElementById('cfgPointsCap').value.trim() || '21分制（抢21）',
-      handicapPlayer: document.getElementById('cfgHandicapPlayer').value.trim(),
-      handicapDual: parseInt(document.getElementById('cfgHandicapDual').value, 10) || 0,
-      handicapMix: parseInt(document.getElementById('cfgHandicapMix').value, 10) || 0,
-      handicapMen: parseInt(document.getElementById('cfgHandicapMen').value, 10) || 0,
+      handicapPlayer: rawSeedStr,
+      handicapPlayers: parsedWeightMap,
+      handicapDual: parseInt(document.getElementById('cfgHandicapDual').value, 10) || 14,
+      handicapMix: parseInt(document.getElementById('cfgHandicapMix').value, 10) || 10,
+      handicapMen: baseMenGap,
       genderMixVsWomen: parseInt(document.getElementById('cfgGenderMixVsWomen').value, 10) || 0,
       genderMenVsWomen: parseInt(document.getElementById('cfgGenderMenVsWomen').value, 10) || 0,
       rewardCount: Math.max(0, parseInt(document.getElementById('cfgRewardCount').value, 10) || 0),
@@ -6713,7 +6773,6 @@ ${listStr.trim()}`;
       penaltyText: document.getElementById('cfgPenaltyText').value.trim() || '需赞助下午茶'
     };
 
-    // 🏛️ 保存印章双核心配置（彻底移除底部状态字样）
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
     appState.sealConfig = {
