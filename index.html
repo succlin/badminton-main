@@ -226,25 +226,15 @@
       display: none; /* 桌面端隐藏 */
     }
 
-    // 🟢 替换为以下新代码：
-    /* 🖥️ 桌面端宽屏自适应防护 (双面板完整并存，不被手机端 Tab 互斥类阻断) */
-    @media (min-width: 901px) {
-      .mobile-panel-schedule,
-      .mobile-panel-leaderboard {
-        display: block !important;
-      }
-    }
-
-    /* 📱 移动端 App 级视窗隔离控制器 (覆盖 900px 以下所有主流手机与折叠屏) */
-    @media (max-width: 900px) {
+    @media (max-width: 768px) {
       /* 移动端顶部隐藏笨重 toolbar，底部中岛全面接管 */
       .toolbar {
         display: none !important;
       }
 
-      /* 📱 注入系统级底部安全垫高 (确保手势条与悬浮中岛绝对不遮挡内容) */
+      /* 底部防遮挡安全留白 */
       body {
-        padding-bottom: calc(88px + env(safe-area-inset-bottom, 20px)) !important;
+        padding-bottom: 96px !important;
       }
 
       /* 移动端纤细进度胶囊 */
@@ -329,13 +319,10 @@
         color: #fde047;
       }
 
-      /* 🎯 手机端严格视窗互斥隔离核心：彻底杜绝双长面板同屏平铺 */
       .mobile-panel-schedule.is-tab-hidden,
       .mobile-panel-leaderboard.is-tab-hidden {
         display: none !important;
       }
-
-      /* 手机端彻底停用旧式悬浮电梯，全面交由吸顶分段 Tab 掌控 */
       .mobile-floating-elevator {
         display: none !important;
       }
@@ -2503,13 +2490,6 @@
   </div>
 </div>
 
-<!-- 📁 隐藏式全域文件上传枢纽 (支持 JSON 赛事存档、Logo、战报背景、扫码图与横幅背景) -->
-<input type="file" id="jsonFileInput" style="display:none;" accept=".json,application/json" onchange="importTournamentDataJson(event)">
-<input type="file" id="logoFileInput" style="display:none;" accept="image/*" onchange="handleLogoUpload(event)">
-<input type="file" id="posterBgFileInput" style="display:none;" accept="image/*" onchange="handlePosterBgUpload(event)">
-<input type="file" id="posterQrFileInput" style="display:none;" accept="image/*" onchange="handlePosterQrUpload(event)">
-<input type="file" id="headerBgFileInput" style="display:none;" accept="image/*" onchange="handleHeaderBgUpload(event)">
-
 <script id="baked-state-script">window.__BAKED_TOURNAMENT_STATE__ = null;</script>
 
 <script>
@@ -2841,14 +2821,9 @@
       }
 
       renderAll();
-    // 🟢 替换为以下新代码：
-          checkGatekeeperStatus();
-
-          // 📱 首屏启动强制应用视窗互斥隔离 (手机端默认纯净聚焦赛程执法)
-          if (window.innerWidth <= 900) {
-            switchAdminMobileTab('schedule', false);
-          }
-        } catch (initErr) {
+    renderAll();
+      checkGatekeeperStatus();
+    } catch (initErr) {
       console.error('[球个乐·初始化异常自愈]', initErr);
       try { renderAll(); } catch (e) {}
     }
@@ -4038,23 +4013,20 @@
      ========================================================================== */
   let currentAdminMobileTab = 'schedule'; // 'schedule' | 'leaderboard'
 
-  // 🟢 替换为以下新代码：
-  function switchAdminMobileTab(tabKey, shouldScroll = false) {
-    currentAdminMobileTab = tabKey || 'schedule';
-    const isSchedule = (currentAdminMobileTab === 'schedule');
+  function switchAdminMobileTab(tabKey) {
+    currentAdminMobileTab = tabKey;
+    const isSchedule = (tabKey === 'schedule');
 
     const btnSchedule = document.getElementById('adminTabBtnSchedule');
     const btnLeaderboard = document.getElementById('adminTabBtnLeaderboard');
     const panelSchedule = document.getElementById('scheduleCardWrap');
     const panelLeaderboard = document.getElementById('leaderboardCardWrap');
 
-    // 1. 顶部 Tab 按钮视觉状态切换
     if (btnSchedule && btnLeaderboard) {
       btnSchedule.classList.toggle('active', isSchedule);
       btnLeaderboard.classList.toggle('active', !isSchedule);
     }
 
-    // 2. 📱 视窗互斥隔离：激活当前面板，彻底隐藏对立面板
     if (panelSchedule && panelLeaderboard) {
       if (isSchedule) {
         panelSchedule.classList.remove('is-tab-hidden');
@@ -4064,17 +4036,13 @@
         panelLeaderboard.classList.remove('is-tab-hidden');
       }
     }
-
-    // 3. 原生 App 级平滑视窗自适应滚动
-    if (shouldScroll && window.innerWidth <= 900) {
-      document.querySelector('.mobile-admin-tab-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   }
 
-  // 顶部与中岛“🏆 积分结算”穿梭响应
+  // 顶部“🏆 实时榜单”主键响应：大屏平滑滚动，手机端瞬切 Tab
   function switchToLeaderboardTab() {
-    if (window.innerWidth <= 900) {
-      switchAdminMobileTab('leaderboard', true);
+    if (window.innerWidth <= 768) {
+      switchAdminMobileTab('leaderboard');
+      document.querySelector('.mobile-admin-tab-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       document.getElementById('leaderboardCardWrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -5296,8 +5264,7 @@
           ctx.fillText('轮', roundCenterX, currentY + rowHeight * 0.77);
           ctx.restore();
 
-          // 🟢 替换为以下新代码：
-          // 🏸 行业顶级秩序册排版 (国际赛事标准 · 52px超大高清双记分框 · 核心居中 vs 对决轴)
+          // 🏸 行业顶级秩序册排版 (瑞士网格字重梯队 · 500中黑挺拔大字 · 大而不笨)
           const drawCompactCourtMatch = (match, startX, endX, isCourt1) => {
             if (!match) return;
 
@@ -5307,10 +5274,11 @@
             const boxH = rowHeight;
             const centerX = (boxLeft + boxRight) / 2;
 
-            const teamFontSize = isSingle ? 21 : (isCompact ? 18.5 : 19.5);
+            // 🎯 核心字级规范：大号字号 (20px) 搭配 500/600 挺拔字重，字大、醒目，绝不粗钝
+            const teamFontSize = isSingle ? 21.5 : (isCompact ? 19 : 20);
 
-            // 1. T3 辅助层：场次编号 (优雅置顶偏左，留出中央广阔对决天幕)
-            const rowTopY = boxTop + (boxH * 0.20);
+            // 1. T3 辅助信息层：场次编号 (600 12px) 与 极简让分批注 (400 11px)
+            const rowTopY = boxTop + (boxH * 0.22);
             const matchNum = match.num || 1;
 
             ctx.save();
@@ -5319,9 +5287,9 @@
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(`第 ${matchNum} 场`, boxLeft + 18, rowTopY);
-            ctx.restore();
 
-            // 2. 负荷分矩阵算力萃取 (点阵符优雅连接)
+            // 🟢 替换为以下新代码：
+            // 🎯 核心升级：以特选种子组直观冠名（彻底摒弃抽象不可查的红蓝队）
             const rulesCfg = appState?.rulesConfig || {};
             const weightMap = rulesCfg.handicapPlayers || parseHandicapWeightMap(rulesCfg.handicapPlayer, rulesCfg.handicapMen || 8);
 
@@ -5340,109 +5308,92 @@
             const w2 = t2Players.reduce((sum, p) => sum + getPlayerWeight(p), 0);
             const netGap = Math.abs(w1 - w2);
 
-            const t1Display = t1Players.join(' · ');
-            const t2Display = t2Players.join(' · ');
-
             let handicapTip = '';
             if (w1 === 0 && w2 === 0) {
               handicapTip = '';
             } else if (w1 === w2) {
-              handicapTip = '双方种子抵消 · 0:0 平开';
+              handicapTip = '双方种子抵消，0:0 平开';
             } else if (w1 > w2) {
-              const seedNames = t1Seeds.length > 0 ? t1Seeds.join(' · ') : t1Display;
+              const seedNames = t1Seeds.length > 0 ? t1Seeds.join('/') : match.t1;
               const isNet = t2Seeds.length > 0;
               handicapTip = isNet 
-                ? `${seedNames}组净让 ${netGap} 分 · 对面 ${netGap}:0 开局`
-                : `${seedNames}组让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
+                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
             } else {
-              const seedNames = t2Seeds.length > 0 ? t2Seeds.join(' · ') : t2Display;
+              const seedNames = t2Seeds.length > 0 ? t2Seeds.join('/') : match.t2;
               const isNet = t1Seeds.length > 0;
               handicapTip = isNet 
-                ? `${seedNames}组净让 ${netGap} 分 · 对面 ${netGap}:0 开局`
-                : `${seedNames}组让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
+                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
             }
 
-            // 3. 中央核心对决轴：大幅扩容的【双等宽圆角矩形记分框】+ 中置【vs】竞技标
-            const rowMidY = boxTop + (boxH * 0.50);
-
-            // 🎯 记分框专业大尺寸：单场扩至 52×35px，双场扩至 42×30px，留足极度舒适的手写空间
-            const boxW = isSingle ? 52 : (isCompact ? 40 : 44);
-            const boxH_dim = isSingle ? 35 : (isCompact ? 28 : 31);
-            const vsSpan = isSingle ? 36 : 28;
-            const boxY = Math.round(rowMidY - boxH_dim / 2);
-
-            const leftBoxX = Math.round(centerX - vsSpan / 2 - boxW);
-            const rightBoxX = Math.round(centerX + vsSpan / 2);
-
-            const s1Raw = (match.s1 !== undefined && match.s1 !== null) ? String(match.s1).trim() : '';
-            const s2Raw = (match.s2 !== undefined && match.s2 !== null) ? String(match.s2).trim() : '';
-
-            // 绘制单个专业圆角矩形记分方框 (纯白底、1.6px 清晰边框、大字号)
-            const renderScoreInputBox = (x, y, w, h, scoreVal) => {
-              ctx.save();
-              ctx.beginPath();
-              if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(x, y, w, h, 6);
-              } else {
-                ctx.rect(x, y, w, h);
-              }
-              ctx.closePath();
-              ctx.fillStyle = '#ffffff';
-              ctx.fill();
-              ctx.strokeStyle = '#cbd5e1';
-              ctx.lineWidth = 1.6;
-              ctx.stroke();
-
-              if (scoreVal !== '') {
-                ctx.fillStyle = '#0f172a';
-                ctx.font = `800 ${isSingle ? 19 : 16}px monospace`;
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText(scoreVal, x + w / 2, y + h / 2 + 0.5);
-              }
-              ctx.restore();
-            };
-
-            renderScoreInputBox(leftBoxX, boxY, boxW, boxH_dim, s1Raw);
-            renderScoreInputBox(rightBoxX, boxY, boxW, boxH_dim, s2Raw);
-
-            // 🎯 核心更替：框间废除冒号，置入现代体育竞技专属【vs】
-            ctx.save();
-            ctx.font = `800 ${isSingle ? 14 : 12.5}px ${fontStack}`;
-            ctx.fillStyle = '#d97706';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('vs', centerX, rowMidY - 0.5);
-            ctx.restore();
-
-            // 两翼选手大字 (主队靠右对齐、客队靠左对齐，呼吸留白均衡)
-            const teamPaddingFromBox = isSingle ? (boxW + vsSpan / 2 + 18) : (boxW + vsSpan / 2 + 12);
-
-            ctx.save();
-            ctx.font = `500 ${teamFontSize}px ${fontStack}`;
-            ctx.fillStyle = '#0f172a';
-            ctx.textBaseline = 'middle';
-
-            // 主队 (左侧) 靠右对齐
-            ctx.textAlign = 'right';
-            ctx.fillText(t1Display, centerX - teamPaddingFromBox, rowMidY);
-
-            // 客队 (右侧) 靠左对齐
-            ctx.textAlign = 'left';
-            ctx.fillText(t2Display, centerX + teamPaddingFromBox, rowMidY);
-            ctx.restore();
-
-            // 4. 底层：【精致让分指示】(居中微调至记分框下方 14px 处)
             if (handicapTip) {
-              const rowBtmY = boxTop + (boxH * 0.83);
-              ctx.save();
               ctx.font = `400 11.5px ${fontStack}`;
               ctx.fillStyle = '#b45309';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(`(让分: ${handicapTip})`, centerX, rowBtmY);
-              ctx.restore();
+              ctx.textAlign = 'right';
+              ctx.fillText(`(让分: ${handicapTip})`, boxRight - 18, rowTopY);
             }
+            ctx.restore();
+
+            // 2. T1 赛务执行层：选手姓名 (500 Medium 中黑大字 · 挺拔俊朗 · 绝对主角)
+            const rowMidY = boxTop + (boxH * 0.52);
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            // 纤细精致 VS 锚点 (T2 层级)
+            ctx.font = `700 13px ${fontStack}`;
+            ctx.fillStyle = '#d97706';
+            ctx.fillText('vs', centerX, rowMidY);
+
+            // 选手名字 (采用 500 字重，笔画清秀，字号大，印刷不化墨、不压抑)
+            ctx.font = `500 ${teamFontSize}px ${fontStack}`;
+            ctx.fillStyle = '#0f172a';
+
+            const teamGap = isSingle ? 36 : 26;
+            ctx.textAlign = 'right';
+            ctx.fillText(match.t1, centerX - teamGap, rowMidY);
+
+            ctx.textAlign = 'left';
+            ctx.fillText(match.t2, centerX + teamGap, rowMidY);
+            ctx.restore();
+
+            // 3. T4 执裁手写层：比分横线与冒号 (0.9px 浅灰极细微线，留足墨水反差)
+            const rowBtmY = boxTop + (boxH * 0.82);
+            const s1Raw = (match.s1 !== undefined && match.s1 !== null) ? String(match.s1).trim() : '';
+            const s2Raw = (match.s2 !== undefined && match.s2 !== null) ? String(match.s2).trim() : '';
+            const hasScore = (s1Raw !== '' && s2Raw !== '');
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (hasScore) {
+              ctx.font = `600 ${teamFontSize}px monospace`;
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(`${s1Raw}   :   ${s2Raw}`, centerX, rowBtmY);
+            } else {
+              ctx.font = `500 14px ${fontStack}`;
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillText(':', centerX, rowBtmY - 1);
+
+              const lineLength = isSingle ? 74 : 64;
+              const lineGap = 16;
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 0.9;
+
+              ctx.beginPath();
+              ctx.moveTo(centerX - lineGap - lineLength, rowBtmY + 8);
+              ctx.lineTo(centerX - lineGap, rowBtmY + 8);
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(centerX + lineGap, rowBtmY + 8);
+              ctx.lineTo(centerX + lineGap + lineLength, rowBtmY + 8);
+              ctx.stroke();
+            }
+            ctx.restore();
           };
 
           // 🎯 候场休息区：400 细体舒展排版，低调安静
@@ -7556,46 +7507,27 @@ ${listStr.trim()}`;
     setTimeout(() => { if (dl.parentNode) dl.parentNode.removeChild(dl); }, 300);
   }
 
-  // 🟢 替换为以下新代码：
-  /* ==========================================================================
-     📂 赛事存档一键恢复引擎 (含 0 DOM 依赖内存自愈唤起 + 状态清洗防塌陷)
-     ========================================================================== */
-  function triggerJsonImport() {
-    let input = document.getElementById('jsonFileInput');
-    if (!input) {
-      input = document.createElement('input');
-      input.type = 'file';
-      input.id = 'jsonFileInput';
-      input.accept = '.json,application/json';
-      input.style.display = 'none';
-      input.onchange = importTournamentDataJson;
-      document.body.appendChild(input);
-    }
-    input.click();
-  }
-
   function importTournamentDataJson(event) {
-    const file = event?.target?.files?.[0];
+    const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = function(e) {
       try {
         const imported = JSON.parse(e.target.result);
-        if (imported && (imported.schedule || imported.roster)) {
-          // 深度防塌陷状态合并与自愈
-          appState = sanitizeAppState({ ...appState, ...imported });
+        if (imported.schedule && imported.roster) {
+          appState = { ...appState, ...imported };
           saveAllData(false);
           renderAll();
-          alert('🎉 赛事存档已完整恢复并成功呈现！');
+          alert('🎉 赛况数据已完整恢复！');
         } else {
-          alert('❌ 存档格式不符合规范，未检测到赛程或选手名单！');
+          alert('❌ 存档格式不符合规范！');
         }
       } catch (err) {
-        alert('❌ 读取文件失败，请确认选择的是有效的 JSON 存档文件！');
+        alert('❌ 读取文件失败，请确认选择的是有效的 JSON 存档！');
       }
     };
     reader.readAsText(file);
-    if (event.target) event.target.value = '';
+    event.target.value = '';
   }
 
   // =================== 基础工具函数与事件响应 ===================
