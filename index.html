@@ -5264,7 +5264,8 @@
           ctx.fillText('轮', roundCenterX, currentY + rowHeight * 0.77);
           ctx.restore();
 
-          // 🏸 行业顶级秩序册排版 (瑞士网格字重梯队 · 500中黑挺拔大字 · 大而不笨)
+          // 🟢 替换为以下新代码：
+          // 🏸 行业顶级秩序册排版 (recap 现代转播美学 · 垂直对决中轴 · 国际标准手写双记分框)
           const drawCompactCourtMatch = (match, startX, endX, isCourt1) => {
             if (!match) return;
 
@@ -5274,11 +5275,10 @@
             const boxH = rowHeight;
             const centerX = (boxLeft + boxRight) / 2;
 
-            // 🎯 核心字级规范：大号字号 (20px) 搭配 500/600 挺拔字重，字大、醒目，绝不粗钝
-            const teamFontSize = isSingle ? 21.5 : (isCompact ? 19 : 20);
+            const teamFontSize = isSingle ? 21 : (isCompact ? 18.5 : 19.5);
 
-            // 1. T3 辅助信息层：场次编号 (600 12px) 与 极简让分批注 (400 11px)
-            const rowTopY = boxTop + (boxH * 0.22);
+            // 1. T3 辅助层 (顶层)：场次徽标 (左侧居顶，给中央对决留出完整净空)
+            const rowTopY = boxTop + (boxH * 0.20);
             const matchNum = match.num || 1;
 
             ctx.save();
@@ -5287,9 +5287,9 @@
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
             ctx.fillText(`第 ${matchNum} 场`, boxLeft + 18, rowTopY);
+            ctx.restore();
 
-            // 🟢 替换为以下新代码：
-            // 🎯 核心升级：以特选种子组直观冠名（彻底摒弃抽象不可查的红蓝队）
+            // 2. 负荷分矩阵算力萃取 (点阵符优雅连接)
             const rulesCfg = appState?.rulesConfig || {};
             const weightMap = rulesCfg.handicapPlayers || parseHandicapWeightMap(rulesCfg.handicapPlayer, rulesCfg.handicapMen || 8);
 
@@ -5308,92 +5308,119 @@
             const w2 = t2Players.reduce((sum, p) => sum + getPlayerWeight(p), 0);
             const netGap = Math.abs(w1 - w2);
 
+            // 伙伴连接符全面对齐 recap：升级为高雅居中点阵符 ·
+            const t1Display = t1Players.join(' · ');
+            const t2Display = t2Players.join(' · ');
+
             let handicapTip = '';
             if (w1 === 0 && w2 === 0) {
               handicapTip = '';
             } else if (w1 === w2) {
-              handicapTip = '双方种子抵消，0:0 平开';
+              handicapTip = '双方种子抵消 · 0:0 平开';
             } else if (w1 > w2) {
-              const seedNames = t1Seeds.length > 0 ? t1Seeds.join('/') : match.t1;
+              const seedNames = t1Seeds.length > 0 ? t1Seeds.join(' · ') : t1Display;
               const isNet = t2Seeds.length > 0;
               handicapTip = isNet 
-                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
-                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
+                ? `${seedNames}组净让 ${netGap} 分 · 对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
             } else {
-              const seedNames = t2Seeds.length > 0 ? t2Seeds.join('/') : match.t2;
+              const seedNames = t2Seeds.length > 0 ? t2Seeds.join(' · ') : t2Display;
               const isNet = t1Seeds.length > 0;
               handicapTip = isNet 
-                ? `${seedNames}组净让 ${netGap} 分，对面 ${netGap}:0 开局`
-                : `${seedNames}组让 ${netGap} 分，对面 ${netGap}:0 开局`;
+                ? `${seedNames}组净让 ${netGap} 分 · 对面 ${netGap}:0 开局`
+                : `${seedNames}组让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
             }
 
-            if (handicapTip) {
-              ctx.font = `400 11.5px ${fontStack}`;
-              ctx.fillStyle = '#b45309';
-              ctx.textAlign = 'right';
-              ctx.fillText(`(让分: ${handicapTip})`, boxRight - 18, rowTopY);
-            }
-            ctx.restore();
-
-            // 2. T1 赛务执行层：选手姓名 (500 Medium 中黑大字 · 挺拔俊朗 · 绝对主角)
-            const rowMidY = boxTop + (boxH * 0.52);
-
+            // 3. 中央垂直对决轴 · 顶层：精巧微小 VS 标识
             ctx.save();
+            ctx.font = `800 11px ${fontStack}`;
+            ctx.fillStyle = '#f59e0b';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-
-            // 纤细精致 VS 锚点 (T2 层级)
-            ctx.font = `700 13px ${fontStack}`;
-            ctx.fillStyle = '#d97706';
-            ctx.fillText('vs', centerX, rowMidY);
-
-            // 选手名字 (采用 500 字重，笔画清秀，字号大，印刷不化墨、不压抑)
-            ctx.font = `500 ${teamFontSize}px ${fontStack}`;
-            ctx.fillStyle = '#0f172a';
-
-            const teamGap = isSingle ? 36 : 26;
-            ctx.textAlign = 'right';
-            ctx.fillText(match.t1, centerX - teamGap, rowMidY);
-
-            ctx.textAlign = 'left';
-            ctx.fillText(match.t2, centerX + teamGap, rowMidY);
+            ctx.fillText('VS', centerX, rowTopY);
             ctx.restore();
 
-            // 3. T4 执裁手写层：比分横线与冒号 (0.9px 浅灰极细微线，留足墨水反差)
-            const rowBtmY = boxTop + (boxH * 0.82);
+            // 4. 中央垂直对决轴 · 中层：【国际比赛标准双等宽高清手写比分框】+ 两翼选手大字对齐
+            const rowMidY = boxTop + (boxH * 0.50);
+
+            // 手写记分框尺寸规格 (单页 A4 黄金比例，圆珠笔填两位数从容自如)
+            const boxW = isCompact ? 35 : 38;
+            const boxH_dim = isCompact ? 25 : 27;
+            const colonSpace = 14;
+            const boxY = Math.round(rowMidY - boxH_dim / 2);
+
+            const leftBoxX = Math.round(centerX - colonSpace / 2 - boxW);
+            const rightBoxX = Math.round(centerX + colonSpace / 2);
+
             const s1Raw = (match.s1 !== undefined && match.s1 !== null) ? String(match.s1).trim() : '';
             const s2Raw = (match.s2 !== undefined && match.s2 !== null) ? String(match.s2).trim() : '';
-            const hasScore = (s1Raw !== '' && s2Raw !== '');
 
+            // 绘制单个专业圆角矩形记分方框 (纯白底、1.4px 清晰边框、自适应已有比分/留白手写)
+            const renderScoreInputBox = (x, y, w, h, scoreVal) => {
+              ctx.save();
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(x, y, w, h, 5);
+              } else {
+                ctx.rect(x, y, w, h);
+              }
+              ctx.closePath();
+              ctx.fillStyle = '#ffffff';
+              ctx.fill();
+              ctx.strokeStyle = '#cbd5e1';
+              ctx.lineWidth = 1.4;
+              ctx.stroke();
+
+              if (scoreVal !== '') {
+                ctx.fillStyle = '#0f172a';
+                ctx.font = `700 ${isCompact ? 15 : 16}px monospace`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(scoreVal, x + w / 2, y + h / 2 + 0.5);
+              }
+              ctx.restore();
+            };
+
+            renderScoreInputBox(leftBoxX, boxY, boxW, boxH_dim, s1Raw);
+            renderScoreInputBox(rightBoxX, boxY, boxW, boxH_dim, s2Raw);
+
+            // 框间等宽冒号
             ctx.save();
+            ctx.font = `700 ${isCompact ? 14 : 15}px ${fontStack}`;
+            ctx.fillStyle = '#94a3b8';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-
-            if (hasScore) {
-              ctx.font = `600 ${teamFontSize}px monospace`;
-              ctx.fillStyle = '#0f172a';
-              ctx.fillText(`${s1Raw}   :   ${s2Raw}`, centerX, rowBtmY);
-            } else {
-              ctx.font = `500 14px ${fontStack}`;
-              ctx.fillStyle = '#94a3b8';
-              ctx.fillText(':', centerX, rowBtmY - 1);
-
-              const lineLength = isSingle ? 74 : 64;
-              const lineGap = 16;
-              ctx.strokeStyle = '#cbd5e1';
-              ctx.lineWidth = 0.9;
-
-              ctx.beginPath();
-              ctx.moveTo(centerX - lineGap - lineLength, rowBtmY + 8);
-              ctx.lineTo(centerX - lineGap, rowBtmY + 8);
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.moveTo(centerX + lineGap, rowBtmY + 8);
-              ctx.lineTo(centerX + lineGap + lineLength, rowBtmY + 8);
-              ctx.stroke();
-            }
+            ctx.fillText(':', centerX, rowMidY - 0.5);
             ctx.restore();
+
+            // 两翼选手大字 (主队靠右对齐、客队靠左对齐，中轴绝对呼应)
+            const teamPaddingFromBox = isCompact ? 54 : 58;
+
+            ctx.save();
+            ctx.font = `500 ${teamFontSize}px ${fontStack}`;
+            ctx.fillStyle = '#0f172a';
+            ctx.textBaseline = 'middle';
+
+            // 主队 (左侧) 靠右对齐
+            ctx.textAlign = 'right';
+            ctx.fillText(t1Display, centerX - teamPaddingFromBox, rowMidY);
+
+            // 客队 (右侧) 靠左对齐
+            ctx.textAlign = 'left';
+            ctx.fillText(t2Display, centerX + teamPaddingFromBox, rowMidY);
+            ctx.restore();
+
+            // 5. 中央垂直对决轴 · 底层：【精致让分指示】(居中悬挂于记分框正下方)
+            if (handicapTip) {
+              const rowBtmY = boxTop + (boxH * 0.83);
+              ctx.save();
+              ctx.font = `400 11px ${fontStack}`;
+              ctx.fillStyle = '#b45309';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`(让分: ${handicapTip})`, centerX, rowBtmY);
+              ctx.restore();
+            }
           };
 
           // 🎯 候场休息区：400 细体舒展排版，低调安静
