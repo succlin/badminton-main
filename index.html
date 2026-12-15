@@ -226,15 +226,25 @@
       display: none; /* 桌面端隐藏 */
     }
 
-    @media (max-width: 768px) {
+    // 🟢 替换为以下新代码：
+    /* 🖥️ 桌面端宽屏自适应防护 (双面板完整并存，不被手机端 Tab 互斥类阻断) */
+    @media (min-width: 901px) {
+      .mobile-panel-schedule,
+      .mobile-panel-leaderboard {
+        display: block !important;
+      }
+    }
+
+    /* 📱 移动端 App 级视窗隔离控制器 (覆盖 900px 以下所有主流手机与折叠屏) */
+    @media (max-width: 900px) {
       /* 移动端顶部隐藏笨重 toolbar，底部中岛全面接管 */
       .toolbar {
         display: none !important;
       }
 
-      /* 底部防遮挡安全留白 */
+      /* 📱 注入系统级底部安全垫高 (确保手势条与悬浮中岛绝对不遮挡内容) */
       body {
-        padding-bottom: 96px !important;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 20px)) !important;
       }
 
       /* 移动端纤细进度胶囊 */
@@ -319,10 +329,13 @@
         color: #fde047;
       }
 
+      /* 🎯 手机端严格视窗互斥隔离核心：彻底杜绝双长面板同屏平铺 */
       .mobile-panel-schedule.is-tab-hidden,
       .mobile-panel-leaderboard.is-tab-hidden {
         display: none !important;
       }
+
+      /* 手机端彻底停用旧式悬浮电梯，全面交由吸顶分段 Tab 掌控 */
       .mobile-floating-elevator {
         display: none !important;
       }
@@ -2828,9 +2841,14 @@
       }
 
       renderAll();
-    renderAll();
-      checkGatekeeperStatus();
-    } catch (initErr) {
+    // 🟢 替换为以下新代码：
+          checkGatekeeperStatus();
+
+          // 📱 首屏启动强制应用视窗互斥隔离 (手机端默认纯净聚焦赛程执法)
+          if (window.innerWidth <= 900) {
+            switchAdminMobileTab('schedule', false);
+          }
+        } catch (initErr) {
       console.error('[球个乐·初始化异常自愈]', initErr);
       try { renderAll(); } catch (e) {}
     }
@@ -4020,20 +4038,23 @@
      ========================================================================== */
   let currentAdminMobileTab = 'schedule'; // 'schedule' | 'leaderboard'
 
-  function switchAdminMobileTab(tabKey) {
-    currentAdminMobileTab = tabKey;
-    const isSchedule = (tabKey === 'schedule');
+  // 🟢 替换为以下新代码：
+  function switchAdminMobileTab(tabKey, shouldScroll = false) {
+    currentAdminMobileTab = tabKey || 'schedule';
+    const isSchedule = (currentAdminMobileTab === 'schedule');
 
     const btnSchedule = document.getElementById('adminTabBtnSchedule');
     const btnLeaderboard = document.getElementById('adminTabBtnLeaderboard');
     const panelSchedule = document.getElementById('scheduleCardWrap');
     const panelLeaderboard = document.getElementById('leaderboardCardWrap');
 
+    // 1. 顶部 Tab 按钮视觉状态切换
     if (btnSchedule && btnLeaderboard) {
       btnSchedule.classList.toggle('active', isSchedule);
       btnLeaderboard.classList.toggle('active', !isSchedule);
     }
 
+    // 2. 📱 视窗互斥隔离：激活当前面板，彻底隐藏对立面板
     if (panelSchedule && panelLeaderboard) {
       if (isSchedule) {
         panelSchedule.classList.remove('is-tab-hidden');
@@ -4043,13 +4064,17 @@
         panelLeaderboard.classList.remove('is-tab-hidden');
       }
     }
+
+    // 3. 原生 App 级平滑视窗自适应滚动
+    if (shouldScroll && window.innerWidth <= 900) {
+      document.querySelector('.mobile-admin-tab-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
-  // 顶部“🏆 实时榜单”主键响应：大屏平滑滚动，手机端瞬切 Tab
+  // 顶部与中岛“🏆 积分结算”穿梭响应
   function switchToLeaderboardTab() {
-    if (window.innerWidth <= 768) {
-      switchAdminMobileTab('leaderboard');
-      document.querySelector('.mobile-admin-tab-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (window.innerWidth <= 900) {
+      switchAdminMobileTab('leaderboard', true);
     } else {
       document.getElementById('leaderboardCardWrap')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
