@@ -5273,7 +5273,7 @@
           ctx.restore();
 
           // 🟢 替换为以下新代码：
-          // 🏸 行业顶级秩序册排版 (recap 现代转播美学 · 垂直对决中轴 · 国际标准手写双记分框)
+          // 🏸 行业顶级秩序册排版 (国际赛事标准 · 52px超大高清双记分框 · 核心居中 vs 对决轴)
           const drawCompactCourtMatch = (match, startX, endX, isCourt1) => {
             if (!match) return;
 
@@ -5285,7 +5285,7 @@
 
             const teamFontSize = isSingle ? 21 : (isCompact ? 18.5 : 19.5);
 
-            // 1. T3 辅助层 (顶层)：场次徽标 (左侧居顶，给中央对决留出完整净空)
+            // 1. T3 辅助层：场次编号 (优雅置顶偏左，留出中央广阔对决天幕)
             const rowTopY = boxTop + (boxH * 0.20);
             const matchNum = match.num || 1;
 
@@ -5316,7 +5316,6 @@
             const w2 = t2Players.reduce((sum, p) => sum + getPlayerWeight(p), 0);
             const netGap = Math.abs(w1 - w2);
 
-            // 伙伴连接符全面对齐 recap：升级为高雅居中点阵符 ·
             const t1Display = t1Players.join(' · ');
             const t2Display = t2Players.join(' · ');
 
@@ -5339,36 +5338,27 @@
                 : `${seedNames}组让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
             }
 
-            // 3. 中央垂直对决轴 · 顶层：精巧微小 VS 标识
-            ctx.save();
-            ctx.font = `800 11px ${fontStack}`;
-            ctx.fillStyle = '#f59e0b';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('VS', centerX, rowTopY);
-            ctx.restore();
-
-            // 4. 中央垂直对决轴 · 中层：【国际比赛标准双等宽高清手写比分框】+ 两翼选手大字对齐
+            // 3. 中央核心对决轴：大幅扩容的【双等宽圆角矩形记分框】+ 中置【vs】竞技标
             const rowMidY = boxTop + (boxH * 0.50);
 
-            // 手写记分框尺寸规格 (单页 A4 黄金比例，圆珠笔填两位数从容自如)
-            const boxW = isCompact ? 35 : 38;
-            const boxH_dim = isCompact ? 25 : 27;
-            const colonSpace = 14;
+            // 🎯 记分框专业大尺寸：单场扩至 52×35px，双场扩至 42×30px，留足极度舒适的手写空间
+            const boxW = isSingle ? 52 : (isCompact ? 40 : 44);
+            const boxH_dim = isSingle ? 35 : (isCompact ? 28 : 31);
+            const vsSpan = isSingle ? 36 : 28;
             const boxY = Math.round(rowMidY - boxH_dim / 2);
 
-            const leftBoxX = Math.round(centerX - colonSpace / 2 - boxW);
-            const rightBoxX = Math.round(centerX + colonSpace / 2);
+            const leftBoxX = Math.round(centerX - vsSpan / 2 - boxW);
+            const rightBoxX = Math.round(centerX + vsSpan / 2);
 
             const s1Raw = (match.s1 !== undefined && match.s1 !== null) ? String(match.s1).trim() : '';
             const s2Raw = (match.s2 !== undefined && match.s2 !== null) ? String(match.s2).trim() : '';
 
-            // 绘制单个专业圆角矩形记分方框 (纯白底、1.4px 清晰边框、自适应已有比分/留白手写)
+            // 绘制单个专业圆角矩形记分方框 (纯白底、1.6px 清晰边框、大字号)
             const renderScoreInputBox = (x, y, w, h, scoreVal) => {
               ctx.save();
               ctx.beginPath();
               if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(x, y, w, h, 5);
+                ctx.roundRect(x, y, w, h, 6);
               } else {
                 ctx.rect(x, y, w, h);
               }
@@ -5376,12 +5366,12 @@
               ctx.fillStyle = '#ffffff';
               ctx.fill();
               ctx.strokeStyle = '#cbd5e1';
-              ctx.lineWidth = 1.4;
+              ctx.lineWidth = 1.6;
               ctx.stroke();
 
               if (scoreVal !== '') {
                 ctx.fillStyle = '#0f172a';
-                ctx.font = `700 ${isCompact ? 15 : 16}px monospace`;
+                ctx.font = `800 ${isSingle ? 19 : 16}px monospace`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 ctx.fillText(scoreVal, x + w / 2, y + h / 2 + 0.5);
@@ -5392,17 +5382,17 @@
             renderScoreInputBox(leftBoxX, boxY, boxW, boxH_dim, s1Raw);
             renderScoreInputBox(rightBoxX, boxY, boxW, boxH_dim, s2Raw);
 
-            // 框间等宽冒号
+            // 🎯 核心更替：框间废除冒号，置入现代体育竞技专属【vs】
             ctx.save();
-            ctx.font = `700 ${isCompact ? 14 : 15}px ${fontStack}`;
-            ctx.fillStyle = '#94a3b8';
+            ctx.font = `800 ${isSingle ? 14 : 12.5}px ${fontStack}`;
+            ctx.fillStyle = '#d97706';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.fillText(':', centerX, rowMidY - 0.5);
+            ctx.fillText('vs', centerX, rowMidY - 0.5);
             ctx.restore();
 
-            // 两翼选手大字 (主队靠右对齐、客队靠左对齐，中轴绝对呼应)
-            const teamPaddingFromBox = isCompact ? 54 : 58;
+            // 两翼选手大字 (主队靠右对齐、客队靠左对齐，呼吸留白均衡)
+            const teamPaddingFromBox = isSingle ? (boxW + vsSpan / 2 + 18) : (boxW + vsSpan / 2 + 12);
 
             ctx.save();
             ctx.font = `500 ${teamFontSize}px ${fontStack}`;
@@ -5418,11 +5408,11 @@
             ctx.fillText(t2Display, centerX + teamPaddingFromBox, rowMidY);
             ctx.restore();
 
-            // 5. 中央垂直对决轴 · 底层：【精致让分指示】(居中悬挂于记分框正下方)
+            // 4. 底层：【精致让分指示】(居中微调至记分框下方 14px 处)
             if (handicapTip) {
               const rowBtmY = boxTop + (boxH * 0.83);
               ctx.save();
-              ctx.font = `400 11px ${fontStack}`;
+              ctx.font = `400 11.5px ${fontStack}`;
               ctx.fillStyle = '#b45309';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
