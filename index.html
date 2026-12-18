@@ -546,6 +546,7 @@
     .match-item:last-child { border-bottom: none; }
     .match-item:active { background: #f8fafc; }
 
+    /* 1. 左侧轮次轴：恢复消费端黄金标准 36px，空间充分让位给选手全名 */
     .fixture-time-axis {
       flex-shrink: 0;
       width: 36px;
@@ -558,7 +559,7 @@
     }
 
     .fixture-round-num {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #334155;
       letter-spacing: -0.3px;
@@ -577,6 +578,7 @@
     .court-1 .fixture-court-sub { color: #059669; }
     .court-2 .fixture-court-sub { color: #0284c7; }
 
+    /* 2. 主队与客队：彻底切除 overflow:hidden，彻底根除斩首切字与金杯切半 */
     .fixture-team-left {
       flex: 1;
       display: flex;
@@ -584,7 +586,7 @@
       justify-content: flex-end;
       text-align: right;
       min-width: 0;
-      overflow: hidden;
+      gap: 2px;
     }
 
     .fixture-team-right {
@@ -594,7 +596,7 @@
       justify-content: flex-start;
       text-align: left;
       min-width: 0;
-      overflow: hidden;
+      gap: 2px;
     }
 
     .fixture-team-names {
