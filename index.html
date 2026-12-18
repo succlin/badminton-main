@@ -567,7 +567,7 @@
     }
 
     .fixture-court-sub {
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 600;
       color: #94a3b8;
       line-height: 1;
@@ -584,6 +584,7 @@
       justify-content: flex-end;
       text-align: right;
       min-width: 0;
+      overflow: hidden;
     }
 
     .fixture-team-right {
@@ -593,6 +594,7 @@
       justify-content: flex-start;
       text-align: left;
       min-width: 0;
+      overflow: hidden;
     }
 
     .fixture-team-names {
@@ -648,28 +650,35 @@
       z-index: 2;
     }
 
+    /* 🎯 垂直基准锁：右端比分槽严格固定 72px 宽度，绝对不允许伸缩摇摆 */
     .fixture-status-side {
       flex-shrink: 0;
-      display: inline-flex;
+      width: 72px;
+      display: flex;
       align-items: center;
       justify-content: flex-end;
-      min-width: 76px;
+      position: relative;
       user-select: none;
-      margin-left: 2px;
+      margin-left: 4px;
     }
 
     .mobile-score-box {
+      position: relative;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 2px;
       background: #f8fafc;
-      padding: 1px 4px;
+      padding: 2px 4px;
       border-radius: 6px;
       border: 1px solid #cbd5e1;
+      width: 66px;
+      box-sizing: border-box;
     }
+
     .mobile-score-input {
-      width: 26px;
-      height: 22px;
+      width: 25px;
+      height: 20px;
       border: none;
       background: transparent;
       text-align: center;
@@ -688,14 +697,26 @@
       font-size: 11px;
       margin: 0 2px;
       line-height: 1;
+      flex-shrink: 0;
     }
 
+    /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
     .clutch-tag {
-      font-size: 10px;
+      position: absolute;
+      top: -8px;
+      right: -4px;
+      font-size: 9px;
       font-weight: 800;
       color: #ea580c;
-      margin-left: 3px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      padding: 0 3px;
+      border-radius: 4px;
       white-space: nowrap;
+      line-height: 1.2;
+      box-shadow: 0 1px 3px rgba(234, 88, 12, 0.12);
+      pointer-events: none;
+      z-index: 2;
     }
 
     body.has-filter #scheduleCardsContainer .match-item { opacity: 0.18; transition: all 0.2s; }
@@ -2775,33 +2796,38 @@
 
       return `
         <div class="match-item court-${cNum} ${isHigh ? 'is-highlighted' : ''}" data-match-players="${escapeAttr(matchPlayers)}">
-          <div class="fixture-time-axis">
+          <!-- 1. 左轴稳健定宽 42px，彻底物理隔离 -->
+          <div class="fixture-time-axis" style="width: 42px;">
             <span class="fixture-round-num">第${roundNum}轮</span>
             ${isSingle ? '' : `<span class="fixture-court-sub">${cNum}号场</span>`}
           </div>
 
+          <!-- 2. 主队 (金杯移入名字内侧，贴近 VS 轴，绝不往左溢出) -->
           <div class="fixture-team-left">
-            ${t1Win ? '<span class="trophy-mini-icon">🏆</span>' : ''}
             ${formatTeamNames(match.t1, t1Win, highlightArr)}
+            ${t1Win ? '<span class="trophy-mini-icon">🏆</span>' : ''}
           </div>
 
+          <!-- 3. 中央 VS 轴 -->
           <div class="fixture-center-axis">
             <span class="fixture-vs-tag">VS</span>
             ${handicapBadgeHtml}
           </div>
 
+          <!-- 4. 客队 (金杯紧随客队名字之后) -->
           <div class="fixture-team-right">
             ${formatTeamNames(match.t2, t2Win, highlightArr)}
             ${t2Win ? '<span class="trophy-mini-icon">🏆</span>' : ''}
           </div>
 
+          <!-- 5. 右端比分槽：物理定宽 72px，险胜微晶角标置顶悬浮，不挤压排版 -->
           <div class="fixture-status-side">
             <div class="mobile-score-box">
               <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="${escapeAttr(match.s1)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's1', this.value)">
               <span class="mobile-score-colon">:</span>
               <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="${escapeAttr(match.s2)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's2', this.value)">
+              ${clutchBadge}
             </div>
-            ${clutchBadge}
           </div>
         </div>
       `;
