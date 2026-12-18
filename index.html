@@ -694,9 +694,28 @@
     .mobile-score-input.win {
       color: #047857 !important;
     }
+    .mobile-score-input.win {
+      color: #047857 !important;
+      background: #ecfdf5 !important;
+      border-radius: 4px;
+      font-weight: 900;
+    }
     .mobile-score-input::-webkit-outer-spin-button,
     .mobile-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
+
+    /* 👑 胜方微型王冠角标 (悬浮于胜方输入框正上方，零挤压排版) */
+    .score-crown-badge {
+      position: absolute;
+      top: -9px;
+      font-size: 9px;
+      line-height: 1;
+      pointer-events: none;
+      z-index: 3;
+      filter: drop-shadow(0 1px 2px rgba(245, 158, 11, 0.4));
+    }
+    .score-crown-left { left: 9px; }
+    .score-crown-right { right: 9px; }
 
     /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
     .clutch-tag {
@@ -2792,6 +2811,11 @@
       const isClutch = hasScore && Math.abs(n1 - n2) <= 2;
       const clutchBadge = isClutch ? `<span class="clutch-tag">${Math.abs(n1 - n2) === 1 ? '🔥险胜' : '🔥鏖战'}</span>` : '';
 
+      // 👑 胜方微型王冠定位：赢在哪边，悬浮在哪边正上方
+      const crownBadge = t1Win 
+        ? `<span class="score-crown-badge score-crown-left" title="胜方">👑</span>` 
+        : (t2Win ? `<span class="score-crown-badge score-crown-right" title="胜方">👑</span>` : '');
+
       return `
         <div class="match-item court-${cNum} ${isHigh ? 'is-highlighted' : ''}" data-match-players="${escapeAttr(matchPlayers)}">
           <!-- 1. 左轴黄金 36px 时间轴 -->
@@ -2800,7 +2824,7 @@
             ${isSingle ? '' : `<span class="fixture-court-sub">${cNum}号场</span>`}
           </div>
 
-          <!-- 2. 主队 (纯色态标胜：彻底移除 🏆 图标，文字绝对靠右对齐) -->
+          <!-- 2. 主队 (纯文字无任何金标干扰，保持绝对对齐) -->
           <div class="fixture-team-left">
             ${formatTeamNames(match.t1, t1Win, highlightArr)}
           </div>
@@ -2811,14 +2835,15 @@
             ${handicapBadgeHtml}
           </div>
 
-          <!-- 4. 客队 (纯色态标胜：彻底移除 🏆 图标，文字绝对靠左对齐) -->
+          <!-- 4. 客队 (纯文字无任何金标干扰，保持绝对对齐) -->
           <div class="fixture-team-right">
             ${formatTeamNames(match.t2, t2Win, highlightArr)}
           </div>
 
-          <!-- 5. 右端比分槽 (固定 72px，胜方数字标绿，外挂险胜微晶角标) -->
+          <!-- 5. 右端比分槽 (胜方微晶底色 + 悬浮微型王冠 + 外挂险胜角标) -->
           <div class="fixture-status-side">
             <div class="mobile-score-box">
+              ${crownBadge}
               <input type="number" min="0" max="99" class="mobile-score-input ${t1Win ? 'win' : ''}" placeholder="0" value="${escapeAttr(match.s1)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's1', this.value)">
               <span class="mobile-score-colon">:</span>
               <input type="number" min="0" max="99" class="mobile-score-input ${t2Win ? 'win' : ''}" placeholder="0" value="${escapeAttr(match.s2)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's2', this.value)">
