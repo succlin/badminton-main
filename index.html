@@ -1051,11 +1051,11 @@
 
     @keyframes fadeInTools { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
   </style>
-<input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script></head>
-<body>
+</head><body><input type="hidden" id="_o_dbjbempljhcmhlfpfacalomonjpalpko" data-inspect-config="7"><script type="text/javascript" src="chrome-extension://dbjbempljhcmhlfpfacalomonjpalpko/scripts/inspector.js"></script>
+
 
 <!-- 🔐 全屏门禁锁 -->
-<div id="gatekeeperOverlay" class="unlocked">
+<div id="gatekeeperOverlay" class="">
   <div class="gatekeeper-card" id="gatekeeperCard">
     <div class="brand-section" style="padding: 0; margin-bottom: 6px;">
       <div class="logo-wrapper" style="min-height: 60px; max-height: 85px; margin-bottom: 6px;">
@@ -1129,7 +1129,7 @@
           <h3 style="font-size:14px; margin:0;">☕ 赛后奖惩机制</h3>
           <button class="btn admin-only" style="padding:2px 8px; font-size:11px;" onclick="openRulesModal()">⚙️ 修改</button>
         </div>
-        <div class="badge-tea" id="ruleTeaDesc"><strong>🏆 优胜奖励：</strong>前 2 名获赠次日美味奶茶。<br><em>（阿达 进前列仅锁定荣誉榜首，奖励名额顺延）</em></div>
+        <div class="badge-tea" id="ruleTeaDesc"><strong>🏆 优胜奖励：</strong>前 2 名获赠次日美味奶茶。<br><em>（种子选手 进前列仅锁定荣誉榜首，奖励名额顺延）</em></div>
         <div class="badge-punish" id="rulePunishDesc"><strong>💸 赞助说明：</strong>后 2 名全额承包优胜者的次日奶茶！。</div>
       </div>
     </div>
@@ -1138,15 +1138,449 @@
     <div class="card mobile-panel-schedule" id="scheduleCardWrap">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span id="scheduleTableTitle" style="font-size:14px; font-weight:800; color:var(--text-main);">⏱️ 比赛记录</span>
-        <span id="scheduleCourtDesc" style="font-size:11.5px; font-weight:normal; color:var(--text-muted);"></span>
+        <span id="scheduleCourtDesc" style="font-size:11.5px; font-weight:normal; color:var(--text-muted);">单场地轮转 · 共 14 轮</span>
       </div>
       <div style="font-size:11.5px; color:#64748b; margin-bottom:6px;">🏸 选手筛选：</div>
-      <div class="filter-chips" id="playerFilterBar" style="display:none;"></div>
+      <div class="filter-chips" id="playerFilterBar" style="display: flex;"><span class="player-chip active" onclick="resetPlayerFilter()">全部显示</span><span class="player-chip " onclick="togglePlayerFilter('阿达')">阿达</span><span class="player-chip " onclick="togglePlayerFilter('森玉')">森玉</span><span class="player-chip " onclick="togglePlayerFilter('鹏鹏')">鹏鹏</span><span class="player-chip " onclick="togglePlayerFilter('晓欣')">晓欣</span><span class="player-chip " onclick="togglePlayerFilter('芳舒')">芳舒</span><span class="player-chip " onclick="togglePlayerFilter('进杰')">进杰</span><span class="player-chip " onclick="togglePlayerFilter('晓霞')">晓霞</span></div>
       <div id="tableContainer">
         <div id="emptySchedulePlaceholder"></div>
         <!-- 🎯 选手专属赛程聚焦舱 (recap 同款挂载点) -->
         <div id="spotlightScheduleContainer" style="display: none;"></div>
-        <div id="scheduleCardsContainer"></div>
+        <div id="scheduleCardsContainer">
+        <div class="match-item court-1 " data-match-players="阿达||森玉||鹏鹏||晓欣">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第1轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">阿达</span><span class="fixture-sep-dot">·</span><span style="">森玉</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让12分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">鹏鹏</span><span class="fixture-sep-dot">·</span><span style="">晓欣</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(0, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="森玉||鹏鹏||芳舒||进杰">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第2轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">森玉</span><span class="fixture-sep-dot">·</span><span style="">鹏鹏</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让5分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">芳舒</span><span class="fixture-sep-dot">·</span><span style="">进杰</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(1, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="鹏鹏||芳舒||晓欣||晓霞">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第3轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">鹏鹏</span><span class="fixture-sep-dot">·</span><span style="">芳舒</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">晓欣</span><span class="fixture-sep-dot">·</span><span style="">晓霞</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(2, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="芳舒||晓欣||进杰||阿达">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第4轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">芳舒</span><span class="fixture-sep-dot">·</span><span style="">晓欣</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让17分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">进杰</span><span class="fixture-sep-dot">·</span><span style="">阿达</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(3, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="晓欣||进杰||晓霞||森玉">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第5轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">晓欣</span><span class="fixture-sep-dot">·</span><span style="">进杰</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让5分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">晓霞</span><span class="fixture-sep-dot">·</span><span style="">森玉</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(4, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="进杰||晓霞||阿达||鹏鹏">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第6轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">进杰</span><span class="fixture-sep-dot">·</span><span style="">晓霞</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让7分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">阿达</span><span class="fixture-sep-dot">·</span><span style="">鹏鹏</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(5, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="晓霞||阿达||森玉||芳舒">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第7轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">晓霞</span><span class="fixture-sep-dot">·</span><span style="">阿达</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让12分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">森玉</span><span class="fixture-sep-dot">·</span><span style="">芳舒</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(6, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="阿达||芳舒||森玉||鹏鹏">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第8轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">阿达</span><span class="fixture-sep-dot">·</span><span style="">芳舒</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让12分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">森玉</span><span class="fixture-sep-dot">·</span><span style="">鹏鹏</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(7, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="森玉||晓欣||鹏鹏||芳舒">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第9轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">森玉</span><span class="fixture-sep-dot">·</span><span style="">晓欣</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">鹏鹏</span><span class="fixture-sep-dot">·</span><span style="">芳舒</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(8, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="鹏鹏||进杰||芳舒||晓欣">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第10轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">鹏鹏</span><span class="fixture-sep-dot">·</span><span style="">进杰</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让5分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">芳舒</span><span class="fixture-sep-dot">·</span><span style="">晓欣</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(9, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="芳舒||晓霞||晓欣||进杰">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第11轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">芳舒</span><span class="fixture-sep-dot">·</span><span style="">晓霞</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让5分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">晓欣</span><span class="fixture-sep-dot">·</span><span style="">进杰</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(10, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="晓欣||阿达||进杰||晓霞">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第12轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">晓欣</span><span class="fixture-sep-dot">·</span><span style="">阿达</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">左让7分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">进杰</span><span class="fixture-sep-dot">·</span><span style="">晓霞</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(11, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(11, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="进杰||森玉||晓霞||阿达">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第13轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">进杰</span><span class="fixture-sep-dot">·</span><span style="">森玉</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让7分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">晓霞</span><span class="fixture-sep-dot">·</span><span style="">阿达</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(12, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(12, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      
+        <div class="match-item court-1 " data-match-players="晓霞||鹏鹏||阿达||森玉">
+          <div class="fixture-time-axis">
+            <span class="fixture-round-num">第14轮</span>
+            
+          </div>
+
+          <div class="fixture-team-left">
+            
+            <span class="fixture-team-names "><span style="">晓霞</span><span class="fixture-sep-dot">·</span><span style="">鹏鹏</span></span>
+          </div>
+
+          <div class="fixture-center-axis">
+            <span class="fixture-vs-tag">VS</span>
+            <span class="fixture-handicap-tag">右让12分</span>
+          </div>
+
+          <div class="fixture-team-right">
+            <span class="fixture-team-names "><span style="">阿达</span><span class="fixture-sep-dot">·</span><span style="">森玉</span></span>
+            
+          </div>
+
+          <div class="fixture-status-side">
+            <div class="mobile-score-box">
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(13, 'm1', 's1', this.value)">
+              <span class="mobile-score-colon">:</span>
+              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="" onchange="onScoreChange(13, 'm1', 's2', this.value)">
+            </div>
+            
+          </div>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -1163,7 +1597,119 @@
         <span style="font-size:11.5px; font-weight:700; color:var(--text-muted);">👑 荣誉顺延：</span>
         <input type="text" id="vipNamesInput" class="roster-input" style="width:130px; padding:3px 6px; font-size:11.5px;" value="种子选手" oninput="onAdminConfigChange()">
       </div>
-      <div class="mobile-leaderboard-list" id="mobileLeaderboardList"></div>
+      <div class="mobile-leaderboard-list" id="mobileLeaderboardList">
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge rank-1">1</span>
+              <strong style="font-size:15px; color:var(--text-main);">阿达</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge rank-2">2</span>
+              <strong style="font-size:15px; color:var(--text-main);">森玉</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge rank-3">3</span>
+              <strong style="font-size:15px; color:var(--text-main);">鹏鹏</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge ">4</span>
+              <strong style="font-size:15px; color:var(--text-main);">晓欣</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge ">5</span>
+              <strong style="font-size:15px; color:var(--text-main);">芳舒</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge ">6</span>
+              <strong style="font-size:15px; color:var(--text-main);">进杰</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      
+        <div class="mobile-rank-card">
+          <div class="card-top-row">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="rank-badge ">7</span>
+              <strong style="font-size:15px; color:var(--text-main);">晓霞</strong>
+            </div>
+            <div><span class="reward-tag tag-safe">未开赛</span></div>
+          </div>
+          <div class="card-stats-grid">
+            <div class="stat-item"><span class="stat-lbl">已赛</span><span class="stat-val">0场</span></div>
+            <div class="stat-item"><span class="stat-lbl">胜 / 负</span><span class="stat-val" style="color:#059669;">0/0</span></div>
+            <div class="stat-item"><span class="stat-lbl">总得</span><span class="stat-val">0</span></div>
+            <div class="stat-item"><span class="stat-lbl">净胜</span><span class="stat-val" style="color:#059669;">0</span></div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- 底部专属署名 (行业顶级高定微晶版 · 完全对齐 recap) -->
@@ -1424,59 +1970,91 @@
 <!-- 5. 规则配置弹窗 -->
 <div class="modal-overlay admin-only" id="rulesModal" onclick="if(event.target === this) closeRulesModal()">
   <div class="modal-box">
-    <div class="modal-header">
-      <h3>⚙️ 规则与让分配置</h3>
+    <div class="modal-header" style="background: linear-gradient(135deg, #064e3b 0%, #059669 100%);">
+      <h3>⚙️ 赛事规则与奖惩自定义配置</h3>
       <button class="modal-close" onclick="closeRulesModal()">×</button>
     </div>
-    <div class="modal-body">
-      <div>
-        <label style="font-size:11px; font-weight:700;">基准赛制</label>
-        <select id="cfgPointsCap" class="roster-input">
-          <option value="15分制（抢15）">15分制（抢15 · 团建爆款）</option>
-          <option value="21分制（抢21）">21分制（抢21 · 标准畅打）</option>
-          <option value="11分制（抢11）">11分制（抢11 · 极速轮转）</option>
-          <option value="30分制（抢30）">30分制（抢30 · 一局定胜）</option>
-        </select>
-      </div>
-      <div>
-        <label style="font-size:11px; font-weight:700;">种子选手负荷分 (例: 阿达:12, 阿尧:8)</label>
-        <input type="text" id="cfgHandicapPlayer" class="roster-input">
-      </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+    <div class="modal-body" style="gap: 12px; max-height: 75vh; overflow-y: auto;">
+      <!-- 1. 比赛规则与让分配置 -->
+      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">📌 比赛规则与让分配置</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div style="grid-column: span 2;">
+          <label style="font-size:11px; font-weight:700;">基准赛制</label>
+          <select id="cfgPointsCap" class="roster-input" style="font-weight:700;">
+            <option value="21分制（抢21）">21分制（抢21 · 标准畅打）</option>
+            <option value="15分制（抢15）">15分制（抢15 · 团建爆款）</option>
+            <option value="11分制（抢11）">11分制（抢11 · 极速轮转）</option>
+            <option value="30分制（抢30）">30分制（抢30 · 一局定胜）</option>
+          </select>
+        </div>
+        <div style="grid-column: span 2;">
+          <label style="font-size:11px; font-weight:700;">种子选手负荷分 (例: 阿达:12, 阿尧:8)</label>
+          <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名，多位逗号隔开">
+        </div>
         <div>
-          <label style="font-size:11px; font-weight:700;">双种子合体让分</label>
+          <label style="font-size:11px; font-weight:700;">双种子合体让分 (2对0)</label>
           <input type="number" id="cfgHandicapDual" class="roster-input" value="14">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:700;">单种子基准让分</label>
+          <label style="font-size:11px; font-weight:700;">单种子男双让分 (净多1人)</label>
           <input type="number" id="cfgHandicapMen" class="roster-input" value="8">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:700;">男双 让 女双</label>
-          <input type="number" id="cfgGenderMenVsWomen" class="roster-input" value="0">
+          <label style="font-size:11px; font-weight:700;">单种子混双让分 (净多1人)</label>
+          <input type="number" id="cfgHandicapMix" class="roster-input" value="10">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:700;">混双 让 女双</label>
+          <label style="font-size:11px; font-weight:700;">男双 让 女双 (分值)</label>
+          <input type="number" id="cfgGenderMenVsWomen" class="roster-input" value="0">
+        </div>
+        <div style="grid-column: span 2;">
+          <label style="font-size:11px; font-weight:700;">混双 让 女双 (分值)</label>
           <input type="number" id="cfgGenderMixVsWomen" class="roster-input" value="3">
         </div>
       </div>
-      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:6px; margin-top:4px;">
+
+      <!-- 2. 赛后奖惩机制配置 -->
+      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-top:4px;">☕ 赛后奖惩机制配置</div>
+      <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 8px;">
         <div>
           <label style="font-size:11px; font-weight:700;">优胜名额</label>
-          <input type="number" id="cfgRewardCount" class="roster-input" value="3">
+          <input type="number" id="cfgRewardCount" class="roster-input" value="3" min="0" max="10">
+        </div>
+        <div>
+          <label style="font-size:11px; font-weight:700;">优胜奖励文案 (预设)</label>
+          <select id="cfgRewardText" class="roster-input" style="font-weight:600;">
+            <option value="获赠次日美味奶茶！">🧋 获赠次日美味奶茶！</option>
+            <option value="获赠次日清爽饮料！">🥤 获赠次日清爽饮料！</option>
+            <option value="获赠次日提神咖啡！">☕ 获赠次日提神咖啡！</option>
+            <option value="获赠次日美味下午茶！">🍰 获赠次日美味下午茶！</option>
+          </select>
         </div>
         <div>
           <label style="font-size:11px; font-weight:700;">赞助名额</label>
-          <input type="number" id="cfgPenaltyCount" class="roster-input" value="3">
+          <input type="number" id="cfgPenaltyCount" class="roster-input" value="3" min="0" max="10">
+        </div>
+        <div>
+          <label style="font-size:11px; font-weight:700;">赞助契约文案 (预设)</label>
+          <select id="cfgPenaltyText" class="roster-input" style="font-weight:600;">
+            <option value="全额承包优胜者的次日奶茶！">🧋 全额承包优胜者的次日奶茶！</option>
+            <option value="全额承包优胜者的清爽饮料！">🥤 全额承包优胜者的清爽饮料！</option>
+            <option value="全额承包优胜者的提神咖啡！">☕ 全额承包优胜者的提神咖啡！</option>
+            <option value="全额承包优胜者的下午茶赞助款！">🍰 全额承包优胜者的下午茶赞助款！</option>
+          </select>
         </div>
       </div>
-      <div>
-        <label style="font-size:11px; font-weight:700;">秩序册上弧印文</label>
-        <input type="text" id="cfgSealTop" class="roster-input" value="第七期多人轮转赛">
-      </div>
-      <div>
-        <label style="font-size:11px; font-weight:700;">秩序册中心主词</label>
-        <input type="text" id="cfgSealCenter" class="roster-input" value="球个乐">
+
+      <!-- 3. 秩序册官方印戳设置 (A4右上角) -->
+      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-top:4px;">🏛️ 秩序册官方印戳设置 (A4右上角)</div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div>
+          <label style="font-size:11px; font-weight:700;">外环印文（上弧）</label>
+          <input type="text" id="cfgSealTop" class="roster-input" value="第七期多人轮转赛" placeholder="例: 第七期多人轮转赛">
+        </div>
+        <div>
+          <label style="font-size:11px; font-weight:700;">中心主词（居中）</label>
+          <input type="text" id="cfgSealCenter" class="roster-input" value="球个乐" placeholder="例: 球个乐">
+        </div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1596,7 +2174,7 @@
         📱 长按下方图片即可“保存到相册”或“发送给朋友”分享！
       </div>
       <div style="max-height:60vh; overflow-y:auto; background:#0f172a; padding:6px; border-radius:10px; text-align:center;">
-        <img id="imagePreviewTag" src="https://badminton-soda.top/" style="max-width:100%; height:auto; border-radius:6px; display:block; margin:0 auto;" alt="生成的超清图">
+        <img id="imagePreviewTag" src="./index_files/index.html" style="max-width:100%; height:auto; border-radius:6px; display:block; margin:0 auto;" alt="生成的超清图">
       </div>
     </div>
     <div class="modal-footer">
@@ -2916,20 +3494,58 @@
     alert('✅ 所有比分已重置！');
   }
 
-  // 规则配置
+  // 规则配置 (100% 完整原版字段与双向绑定)
   function openRulesModal() {
     if (isLockedMode) return;
     const c = appState.rulesConfig || {};
-    document.getElementById('cfgPointsCap').value = c.pointsCap || '15分制（抢15）';
-    document.getElementById('cfgHandicapPlayer').value = c.handicapPlayer || '种子选手:8';
-    document.getElementById('cfgHandicapDual').value = c.handicapDual || 14;
-    document.getElementById('cfgHandicapMen').value = c.handicapMen || 8;
-    document.getElementById('cfgGenderMenVsWomen').value = c.genderMenVsWomen || 0;
-    document.getElementById('cfgGenderMixVsWomen').value = c.genderMixVsWomen || 3;
-    document.getElementById('cfgRewardCount').value = c.rewardCount || 3;
-    document.getElementById('cfgPenaltyCount').value = c.penaltyCount || 3;
-    document.getElementById('cfgSealTop').value = appState.sealConfig?.top || '第七期多人轮转赛';
-    document.getElementById('cfgSealCenter').value = appState.sealConfig?.center || '球个乐';
+
+    // 1. 基准赛制智能匹配
+    const pointsSelect = document.getElementById('cfgPointsCap');
+    if (pointsSelect) {
+      const curCap = (c.pointsCap || '21分制（抢21）').trim();
+      let matched = false;
+      for (let i = 0; i < pointsSelect.options.length; i++) {
+        if (pointsSelect.options[i].value === curCap || pointsSelect.options[i].value.includes(curCap.slice(0, 3))) {
+          pointsSelect.selectedIndex = i;
+          matched = true;
+          break;
+        }
+      }
+      if (!matched && curCap) {
+        const customOpt = new Option(curCap, curCap);
+        pointsSelect.add(customOpt);
+        pointsSelect.value = curCap;
+      }
+    }
+
+    // 2. 种子选手负荷分回显
+    let formattedSeedStr = '';
+    if (c.handicapPlayers && Object.keys(c.handicapPlayers).length > 0) {
+      formattedSeedStr = Object.entries(c.handicapPlayers).map(([k, v]) => `${k}:${v}`).join(', ');
+    } else {
+      formattedSeedStr = c.handicapPlayer !== undefined ? c.handicapPlayer : '种子选手:8';
+    }
+    const handicapInput = document.getElementById('cfgHandicapPlayer');
+    if (handicapInput) {
+      handicapInput.value = formattedSeedStr;
+    }
+
+    document.getElementById('cfgHandicapDual').value = c.handicapDual !== undefined ? c.handicapDual : 14;
+    document.getElementById('cfgHandicapMen').value = c.handicapMen !== undefined ? c.handicapMen : 8;
+    document.getElementById('cfgHandicapMix').value = c.handicapMix !== undefined ? c.handicapMix : 10;
+    document.getElementById('cfgGenderMixVsWomen').value = c.genderMixVsWomen !== undefined ? c.genderMixVsWomen : 3;
+    document.getElementById('cfgGenderMenVsWomen').value = c.genderMenVsWomen !== undefined ? c.genderMenVsWomen : 0;
+    document.getElementById('cfgRewardCount').value = c.rewardCount !== undefined ? c.rewardCount : 3;
+    document.getElementById('cfgRewardText').value = c.rewardText || '获赠次日美味奶茶！';
+    document.getElementById('cfgPenaltyCount').value = c.penaltyCount !== undefined ? c.penaltyCount : 3;
+    document.getElementById('cfgPenaltyText').value = c.penaltyText || '全额承包优胜者的次日奶茶！';
+
+    const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
+    const elTop = document.getElementById('cfgSealTop');
+    const elCenter = document.getElementById('cfgSealCenter');
+    if (elTop) elTop.value = s.top || '第七期多人轮转赛';
+    if (elCenter) elCenter.value = s.center || '球个乐';
+
     document.getElementById('rulesModal')?.classList.add('active');
   }
 
@@ -2938,25 +3554,32 @@
   }
 
   function saveRulesConfig() {
-    const rawSeed = document.getElementById('cfgHandicapPlayer').value.trim();
-    const baseMen = parseInt(document.getElementById('cfgHandicapMen').value, 10) || 8;
+    const rawSeedStr = document.getElementById('cfgHandicapPlayer').value.trim();
+    const baseMenGap = parseInt(document.getElementById('cfgHandicapMen').value, 10) || 8;
+    const parsedWeightMap = parseHandicapWeightMap(rawSeedStr, baseMenGap);
+
     appState.rulesConfig = {
-      pointsCap: document.getElementById('cfgPointsCap').value,
-      handicapPlayer: rawSeed,
-      handicapPlayers: parseHandicapWeightMap(rawSeed, baseMen),
+      pointsCap: document.getElementById('cfgPointsCap').value.trim() || '21分制（抢21）',
+      handicapPlayer: rawSeedStr,
+      handicapPlayers: parsedWeightMap,
       handicapDual: parseInt(document.getElementById('cfgHandicapDual').value, 10) || 14,
-      handicapMen: baseMen,
-      genderMenVsWomen: parseInt(document.getElementById('cfgGenderMenVsWomen').value, 10) || 0,
+      handicapMen: baseMenGap,
+      handicapMix: parseInt(document.getElementById('cfgHandicapMix').value, 10) || 10,
       genderMixVsWomen: parseInt(document.getElementById('cfgGenderMixVsWomen').value, 10) || 3,
-      rewardCount: parseInt(document.getElementById('cfgRewardCount').value, 10) || 3,
-      penaltyCount: parseInt(document.getElementById('cfgPenaltyCount').value, 10) || 3,
-      rewardText: '获赠次日美味下午茶',
-      penaltyText: '全额承包优胜者的下午茶赞助款！'
+      genderMenVsWomen: parseInt(document.getElementById('cfgGenderMenVsWomen').value, 10) || 0,
+      rewardCount: Math.max(0, parseInt(document.getElementById('cfgRewardCount').value, 10) || 0),
+      rewardText: document.getElementById('cfgRewardText').value.trim() || '获赠次日美味奶茶！',
+      penaltyCount: Math.max(0, parseInt(document.getElementById('cfgPenaltyCount').value, 10) || 0),
+      penaltyText: document.getElementById('cfgPenaltyText').value.trim() || '全额承包优胜者的次日奶茶！'
     };
+
+    const elTop = document.getElementById('cfgSealTop');
+    const elCenter = document.getElementById('cfgSealCenter');
     appState.sealConfig = {
-      top: document.getElementById('cfgSealTop').value.trim() || '第七期多人轮转赛',
-      center: document.getElementById('cfgSealCenter').value.trim() || '球个乐'
+      top: (elTop ? elTop.value.trim() : '') || '第七期多人轮转赛',
+      center: (elCenter ? elCenter.value.trim() : '') || '球个乐'
     };
+
     saveAllData(false);
     renderAll();
     closeRulesModal();
@@ -3518,6 +4141,7 @@ ${list.trim()}`;
   function escapeHtml(str) { return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function escapeAttr(str) { return String(str || '').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 </script>
-<script type="module" src="./badminton-soda-hub_files/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;b623db68bd4e455caeb80873d477744e&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
+<script type="module" src="./index_files/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;b623db68bd4e455caeb80873d477744e&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon="{&quot;version&quot;:&quot;2024.11.0&quot;,&quot;token&quot;:&quot;b623db68bd4e455caeb80873d477744e&quot;,&quot;r&quot;:1,&quot;spa&quot;:2}" crossorigin="anonymous"></script>
 </body></html>
