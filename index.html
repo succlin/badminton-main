@@ -257,38 +257,26 @@
       transition: width 0.35s ease;
     }
 
-    /* 规则折叠条 */
-    .mobile-rules-bar {
-      display: flex;
+    /* 📌 规则轻量化胶囊按钮样式 */
+    .btn-rule-pill {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 8px;
-      font-size: 12px;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
       font-weight: 700;
-      color: #334155;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
-    }
-    .mobile-rules-bar .rules-arrow {
       color: #059669;
-      font-weight: 800;
-      transition: transform 0.25s ease;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-    .mobile-rules-bar.is-expanded .rules-arrow { transform: rotate(180deg); }
-
-    .info-grid {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .info-grid.mobile-show {
-      display: flex;
-      animation: fadeInTools 0.22s ease-out;
+    .btn-rule-pill:active {
+      transform: scale(0.95);
+      background: #d1fae5;
     }
 
     .card {
@@ -1103,42 +1091,15 @@
       </div>
     </div>
 
-    <!-- 规则说明折叠条 -->
-
-    <!-- 规则说明折叠条 -->
-    <div class="mobile-rules-bar" id="mobileRulesBar" onclick="toggleMobileRules()">
-      <span>📌 比赛规则与下午茶奖励说明</span>
-      <span class="rules-arrow" id="mobileRulesArrow">展开 ▾</span>
-    </div>
-
-    <!-- 动态规则卡片 (收纳于折叠条内) -->
-    <div class="info-grid" id="infoGridContainer">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="font-size:14px; margin:0;">📌 比赛规则与让分说明</h3>
-          <button class="btn admin-only" style="padding:2px 8px; font-size:11px;" onclick="openRulesModal()">⚙️ 修改</button>
-        </div>
-        <div class="badge-buff" id="ruleBuffDesc">
-        • <strong>赛制基准</strong>：采用 <strong>21分制（抢21）</strong>。<br>
-        • <strong>让分标准</strong>：男双让女双 0 分，混双让女双 0 分。<br>
-        • <strong>特邀种子</strong>：阿达 (+12分)、进杰 (+5分)（以差额净让分为准，开局直接给分）。
-      </div>
-      </div>
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <h3 style="font-size:14px; margin:0;">☕ 赛后奖惩机制</h3>
-          <button class="btn admin-only" style="padding:2px 8px; font-size:11px;" onclick="openRulesModal()">⚙️ 修改</button>
-        </div>
-        <div class="badge-tea" id="ruleTeaDesc"><strong>🏆 优胜奖励：</strong>前 2 名获赠次日美味奶茶。<br><em>（种子选手 进前列仅锁定荣誉榜首，奖励名额顺延）</em></div>
-        <div class="badge-punish" id="rulePunishDesc"><strong>💸 赞助说明：</strong>后 2 名全额承包优胜者的次日奶茶！。</div>
-      </div>
-    </div>
-
-    <!-- ⏱️ 面板一：赛程执法卡片 (默认呈现) -->
+    <!-- ⏱️ 面板一：赛程执法卡片 (正文直接起步，首屏见赛程) -->
     <div class="card mobile-panel-schedule" id="scheduleCardWrap">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span id="scheduleTableTitle" style="font-size:14px; font-weight:800; color:var(--text-main);">⏱️ 比赛记录</span>
-        <span id="scheduleCourtDesc" style="font-size:11.5px; font-weight:normal; color:var(--text-muted);">单场地轮转 · 共 14 轮</span>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span id="scheduleTableTitle" style="font-size:14px; font-weight:800; color:var(--text-main);">⏱️ 比赛记录</span>
+          <!-- 📌 行业顶级设计：轻量化规则胶囊抽屉入口 -->
+          <button type="button" class="btn-rule-pill" onclick="openRulesDrawer()">📌 规则 ℹ️</button>
+        </div>
+        <span id="scheduleCourtDesc" style="font-size:11.5px; font-weight:normal; color:var(--text-muted);"></span>
       </div>
       <div style="font-size:11.5px; color:#64748b; margin-bottom:6px;">🏸 选手筛选：</div>
       <div class="filter-chips" id="playerFilterBar" style="display: flex;"><span class="player-chip active" onclick="resetPlayerFilter()">全部显示</span><span class="player-chip " onclick="togglePlayerFilter('阿达')">阿达</span><span class="player-chip " onclick="togglePlayerFilter('森玉')">森玉</span><span class="player-chip " onclick="togglePlayerFilter('鹏鹏')">鹏鹏</span><span class="player-chip " onclick="togglePlayerFilter('晓欣')">晓欣</span><span class="player-chip " onclick="togglePlayerFilter('芳舒')">芳舒</span><span class="player-chip " onclick="togglePlayerFilter('进杰')">进杰</span><span class="player-chip " onclick="togglePlayerFilter('晓霞')">晓霞</span></div>
@@ -1775,9 +1736,13 @@
     <!-- 分组二：赛后分享与规则 -->
     <div class="sheet-group-label">结算与设置</div>
     <div class="sheet-grid-group">
-      <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); openRulesModal();">
-        <span class="sheet-grid-icon">⚙️</span>
-        <span class="sheet-grid-title">规则设置</span>
+      <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); safeExportScheduleText();">
+        <span class="sheet-grid-icon">🖼️</span>
+        <span class="sheet-grid-title">打印赛程</span>
+      </button>
+      <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); safeExportBattlePoster();">
+        <span class="sheet-grid-icon">📸</span>
+        <span class="sheet-grid-title">战报海报</span>
       </button>
       <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); openAaModal();">
         <span class="sheet-grid-icon">💰</span>
@@ -1787,10 +1752,16 @@
         <span class="sheet-grid-icon">📤</span>
         <span class="sheet-grid-title">导出赛程</span>
       </button>
+      <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); openRulesModal();">
+        <span class="sheet-grid-icon">⚙️</span>
+        <span class="sheet-grid-title">规则设置</span>
+      </button>
       <button type="button" class="sheet-grid-item" onclick="closeMobileActionSheet(); toggleEdit();">
         <span class="sheet-grid-icon">✏️</span>
         <span class="sheet-grid-title" id="editDrawerTitle">编辑页面</span>
       </button>
+      <div style="visibility:hidden;"></div>
+      <div style="visibility:hidden;"></div>
     </div>
 
     <!-- 分组三：存档与背景 -->
@@ -1835,6 +1806,38 @@
 </div>
 
 <!-- 各模块弹窗集合 (支持移动端优雅居中滑动) -->
+<!-- 📌 比赛规则与奖惩半屏微晶抽屉 (用完即走 · 支持快速修改) -->
+<div class="action-sheet-overlay" id="rulesDrawerOverlay" onclick="if(event.target === this) closeRulesDrawer()">
+  <div class="action-sheet-drawer" style="max-height: 80vh;">
+    <div class="action-sheet-handle"></div>
+    <div class="action-sheet-header">
+      <div class="action-sheet-title">📌 比赛规则与奖惩说明</div>
+      <button type="button" class="action-sheet-close" onclick="closeRulesDrawer()">×</button>
+    </div>
+    
+    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+      <!-- 规则卡片 -->
+      <div class="card" style="margin-bottom: 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:13.5px; margin:0; font-weight:800; color:var(--text-main);">📌 赛制与让分</h3>
+          <button class="btn admin-only" style="padding:2px 8px; font-size:11px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;" onclick="closeRulesDrawer(); openRulesModal();">⚙️ 修改规则</button>
+        </div>
+        <div class="badge-buff" id="ruleBuffDesc" style="margin-bottom:0;"></div>
+      </div>
+
+      <!-- 奖惩卡片 -->
+      <div class="card" style="margin-bottom: 0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="font-size:13.5px; margin:0; font-weight:800; color:var(--text-main);">☕ 赛后奖惩机制</h3>
+          <button class="btn admin-only" style="padding:2px 8px; font-size:11px; background:#f1f5f9; color:#475569; border:1px solid #cbd5e1;" onclick="closeRulesDrawer(); openRulesModal();">⚙️ 修改奖惩</button>
+        </div>
+        <div class="badge-tea" id="ruleTeaDesc"></div>
+        <div class="badge-punish" id="rulePunishDesc" style="margin-bottom:0;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- 1. 智能排阵弹窗 -->
 <div class="modal-overlay admin-only" id="smartScheduleModal" onclick="if(event.target === this) closeSmartScheduleModal()">
   <div class="modal-box">
@@ -2535,14 +2538,15 @@
     document.getElementById('mobileActionSheet')?.classList.remove('active');
   }
 
-  function toggleMobileRules() {
-    const grid = document.getElementById('infoGridContainer');
-    const bar = document.getElementById('mobileRulesBar');
-    const arrow = document.getElementById('mobileRulesArrow');
-    if (!grid || !bar) return;
-    const isExpanded = grid.classList.toggle('mobile-show');
-    bar.classList.toggle('is-expanded', isExpanded);
-    if (arrow) arrow.innerText = isExpanded ? '收起 ▴' : '展开 ▾';
+  // 📌 规则微晶抽屉打开与关闭控制器
+  function openRulesDrawer() {
+    triggerHaptic(12);
+    renderRulesCards();
+    document.getElementById('rulesDrawerOverlay')?.classList.add('active');
+  }
+
+  function closeRulesDrawer() {
+    document.getElementById('rulesDrawerOverlay')?.classList.remove('active');
   }
 
   // 基础工具函数
@@ -3737,111 +3741,354 @@ ${list.trim()}`;
     alert(msg);
   }
 
-  // 图片超清交付
+  // 图片超清交付 (支持手机长按保存与电脑下载双模)
   function deliverGeneratedImage(dataUrl, fileName, titleText) {
     currentPreviewBlob = { dataUrl, fileName };
-    document.getElementById('imagePreviewTitle').innerText = titleText || '超清物料已就绪';
-    document.getElementById('imagePreviewTag').src = dataUrl;
+    const titleEl = document.getElementById('imagePreviewTitle');
+    const tagEl = document.getElementById('imagePreviewTag');
+    if (titleEl) titleEl.innerText = titleText || '超清图片已就绪';
+    if (tagEl) tagEl.src = dataUrl;
     document.getElementById('imagePreviewModal')?.classList.add('active');
   }
-
+  // 1. 关闭预览弹窗核心函数 (彻底解决点击失效)
   function closeImagePreviewModal() {
     document.getElementById('imagePreviewModal')?.classList.remove('active');
   }
 
+  // 2. 稳健跨端通用图片下载器 (支持 Base64 转 Blob + 物理 DOM 挂载穿透触发)
   function triggerDirectDownload() {
-    if (!currentPreviewBlob.dataUrl) return;
-    const a = document.createElement('a');
-    a.href = currentPreviewBlob.dataUrl;
-    a.download = currentPreviewBlob.fileName;
-    a.click();
+    if (!currentPreviewBlob || !currentPreviewBlob.dataUrl) {
+      alert('❌ 图片数据未就绪，请重新生成！');
+      return;
+    }
+
+    try {
+      const dataUrl = currentPreviewBlob.dataUrl;
+      const fileName = currentPreviewBlob.fileName || `badminton-${Date.now()}.png`;
+
+      const arr = dataUrl.split(',');
+      const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/png';
+      const bstr = atob(arr[1]);
+      let n = bstr.length;
+      const u8arr = new Uint8Array(n);
+      while (n--) {
+        u8arr[n] = bstr.charCodeAt(n);
+      }
+      const blob = new Blob([u8arr], { type: mime });
+      const blobUrl = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.style.display = 'none';
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+      }, 500);
+    } catch (err) {
+      console.warn('[球个乐] Blob 直接下载降级:', err);
+      const link = document.createElement('a');
+      link.href = currentPreviewBlob.dataUrl;
+      link.download = currentPreviewBlob.fileName || 'download.png';
+      document.body.appendChild(link);
+      link.click();
+      setTimeout(() => {
+        if (link.parentNode) link.parentNode.removeChild(link);
+      }, 500);
+    }
   }
 
-  // A4 秩序册打印画布生成
+  /* ==========================================================================
+     🖼️ A4 标准单页秩序册打印画布生成引擎 (300DPI标准比 1240 × 1754 · 实体官印)
+     ========================================================================== */
   function exportScheduleText() {
     try {
       if (!appState.schedule || appState.schedule.length === 0) {
-        alert('当前没有赛程！');
+        alert('❌ 当前没有可导出的赛程！请先使用智能排阵或导入赛程。');
         return;
       }
+
       const isSingle = (appState.courtCount === 1);
+      const pointsCap = (appState?.rulesConfig?.pointsCap || '15分制（抢15）').trim();
+      const rawBrand = (document.getElementById('brandName')?.innerText || '球个乐羽毛球').trim();
+      const cleanBrand = rawBrand.replace(/^[🏸\s]+|[🏸\s]+$/g, '').trim();
+      const fullTitle = `${cleanBrand} · 秩序册`;
+      const slogan = (document.getElementById('brandSlogan')?.innerText || '⚡ 挥拍充气 · 上班发力').trim();
+
       const width = 1240, height = 1754;
+      const headerHeight = 165, footerHeight = 152, thHeight = 42;
       const totalRounds = appState.schedule.length;
-      const thH = 42, headerH = 165, footerH = 152;
-      const rowHeight = Math.floor((height - headerH - footerH - thH) / totalRounds);
+      const totalMatches = isSingle ? totalRounds : totalRounds * 2;
+      const availableTableHeight = height - headerHeight - footerHeight - thHeight;
+      const rowHeight = Math.floor(availableTableHeight / totalRounds);
+      const isCompact = totalRounds > 12;
+      const fontStack = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, "Microsoft YaHei", sans-serif';
 
-      const canvas = document.createElement('canvas');
-      canvas.width = width; canvas.height = height;
-      const ctx = canvas.getContext('2d');
+      function buildOrderSheetCanvas(allowExternalImage) {
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        const ctx = canvas.getContext('2d');
 
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#064e3b';
-      ctx.fillRect(40, 20, width - 80, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#064e3b';
+        ctx.fillRect(40, 20, width - 80, 5);
 
-      ctx.fillStyle = '#0f172a';
-      ctx.font = 'bold 27px sans-serif';
-      ctx.fillText((document.getElementById('brandName')?.innerText || '球个乐羽毛球') + ' · 秩序册', 40, 70);
+        let textStartX = 40;
+        let drawnExternal = false;
+        const logoImg = document.getElementById('companyLogoImg');
+        if (allowExternalImage && logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+          try {
+            const nw = logoImg.naturalWidth, nh = logoImg.naturalHeight;
+            const scale = Math.min(140 / nw, 64 / nh);
+            const dw = nw * scale, dh = nh * scale;
+            ctx.drawImage(logoImg, 40, 40, dw, dh);
+            textStartX = 40 + dw + 18;
+            drawnExternal = true;
+          } catch (e) { drawnExternal = false; }
+        }
 
-      ctx.fillStyle = '#059669';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.fillText('⚡ 挥拍充气 · 上班发力 | A4单页赛程安排', 40, 98);
+        if (!drawnExternal) {
+          ctx.save();
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(40, 40, 60, 60, 12); else ctx.rect(40, 40, 60, 60);
+          ctx.fillStyle = '#059669'; ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.font = '30px sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('🏸', 70, 70);
+          ctx.restore();
+          textStartX = 40 + 60 + 18;
+        }
 
-      const colX = isSingle ? [40, 140, 900, width - 40] : [40, 130, 570, 1010, width - 40];
-      const tableTop = headerH;
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(40, tableTop, width - 80, thH);
-      ctx.strokeStyle = '#cbd5e1';
-      ctx.strokeRect(40, tableTop, width - 80, thH);
-
-      ctx.fillStyle = '#334155';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('轮次', (colX[0] + colX[1]) / 2, tableTop + thH / 2 + 5);
-      ctx.fillText('场地 1 (对阵与比分)', (colX[1] + colX[2]) / 2, tableTop + thH / 2 + 5);
-      if (!isSingle) {
-        ctx.fillText('场地 2 (对阵与比分)', (colX[2] + colX[3]) / 2, tableTop + thH / 2 + 5);
-        ctx.fillText('候场休息', (colX[3] + colX[4]) / 2, tableTop + thH / 2 + 5);
-      } else {
-        ctx.fillText('候场休息', (colX[2] + colX[3]) / 2, tableTop + thH / 2 + 5);
-      }
-
-      let curY = tableTop + thH;
-      appState.schedule.forEach(r => {
-        ctx.strokeStyle = '#e2e8f0';
-        ctx.strokeRect(40, curY, width - 80, rowHeight);
         ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 16px monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(`R${r.round}`, (colX[0] + colX[1]) / 2, curY + rowHeight / 2 + 5);
+        ctx.font = 'bold 27px ' + fontStack;
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(fullTitle, textStartX, 70);
 
-        const drawMatch = (m, startX, endX) => {
-          if (!m) return;
-          const mid = (startX + endX) / 2;
-          ctx.fillStyle = '#1e293b';
-          ctx.font = '14px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`${m.t1}  VS  ${m.t2}`, mid, curY + rowHeight / 2 - 4);
-          ctx.fillStyle = '#64748b';
-          ctx.font = '12px monospace';
-          ctx.fillText(`[ ${m.s1 || ' '} : ${m.s2 || ' '} ]`, mid, curY + rowHeight / 2 + 14);
+        ctx.fillStyle = '#059669';
+        ctx.font = 'bold 14px ' + fontStack;
+        ctx.fillText(slogan, textStartX, 98);
+
+        const sloganWidth = ctx.measureText(slogan).width;
+        const dividerX = textStartX + sloganWidth + 14;
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '13px sans-serif';
+        ctx.fillText('|', dividerX, 98);
+        ctx.fillStyle = '#64748b'; ctx.font = '13.5px ' + fontStack;
+        ctx.fillText(`${pointsCap} · ${isSingle ? '单场地轮转' : '双场地齐开'}`, dividerX + 14, 98);
+
+        // 实体官印 (朱砂红国标印泥)
+        const sealCfg = appState?.sealConfig || {};
+        const sealTopText = (sealCfg.top || '第七期多人轮转赛').trim().toUpperCase();
+        let cleanCenterText = (sealCfg.center || '球个乐').trim().replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|\p{Emoji}|\uFE0F|[🏸🏆⚡👑🔥☕📋📢⚙️💰]/gu, '').trim() || '球个乐';
+
+        ctx.save();
+        ctx.translate(width - 365, 74);
+        ctx.rotate(-14 * Math.PI / 180);
+        const inkColor = 'rgba(217, 56, 41, 0.88)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 48, 0, Math.PI * 2);
+        ctx.strokeStyle = inkColor; ctx.lineWidth = 2.4; ctx.stroke();
+
+        ctx.font = 'bold 8.2px monospace';
+        ctx.fillStyle = inkColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (sealTopText.length > 0) {
+          const totalAngleTop = Math.min(3.55, Math.max(2.4, sealTopText.length * 0.22));
+          const stepAngleTop = sealTopText.length > 1 ? (totalAngleTop / (sealTopText.length - 1)) : 0;
+          const startAngleTop = -Math.PI / 2 - totalAngleTop / 2;
+          for (let i = 0; i < sealTopText.length; i++) {
+            const angle = startAngleTop + i * stepAngleTop;
+            ctx.save();
+            ctx.translate(39.5 * Math.cos(angle), 39.5 * Math.sin(angle));
+            ctx.rotate(angle + Math.PI / 2);
+            ctx.fillText(sealTopText[i], 0, 0);
+            ctx.restore();
+          }
+        }
+        ctx.font = 'bold 17px ' + fontStack;
+        ctx.fillText(cleanCenterText, 0, 4.5);
+        ctx.restore();
+
+        ctx.textAlign = 'right'; ctx.fillStyle = '#334155'; ctx.font = 'bold 13px ' + fontStack;
+        ctx.fillText(`打印日期: ${new Date().toLocaleDateString()}  |  总场次: 共 ${totalMatches} 场`, width - 40, 70);
+        const rosterList = Array.isArray(appState.roster) ? appState.roster : [];
+        ctx.fillStyle = '#64748b'; ctx.font = '12px ' + fontStack;
+        ctx.fillText(`参赛球友 (${rosterList.length}人): ${rosterList.join('、') || '全员参赛'}`, width - 40, 98);
+
+        const colX = isSingle ? [40, 150, 910, width - 40] : [40, 130, 570, 1010, width - 40];
+        const tableTop = headerHeight;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(40, tableTop, width - 80, thHeight);
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.2;
+        ctx.strokeRect(40, tableTop, width - 80, thHeight);
+
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 14px ' + fontStack; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('轮次', (colX[0] + colX[1]) / 2, tableTop + thHeight / 2);
+        ctx.fillStyle = '#059669'; ctx.fillText('🟢 场地 1 (场次 / 对阵 / 记分)', (colX[1] + colX[2]) / 2, tableTop + thHeight / 2);
+        if (!isSingle) {
+          ctx.fillStyle = '#0284c7'; ctx.fillText('🔵 场地 2 (场次 / 对阵 / 记分)', (colX[2] + colX[3]) / 2, tableTop + thHeight / 2);
+        }
+        ctx.fillStyle = '#64748b'; ctx.fillText('本轮候场 (休整 / 执裁)', (colX[isSingle ? 2 : 3] + colX[isSingle ? 3 : 4]) / 2, tableTop + thHeight / 2);
+
+        let currentY = tableTop + thHeight;
+        const weightMap = appState?.rulesConfig?.handicapPlayers || parseHandicapWeightMap(appState?.rulesConfig?.handicapPlayer, 8);
+
+        const drawCompactCourtMatch = (match, startX, endX, isCourt1) => {
+          if (!match) return;
+          const boxTop = currentY, boxH = rowHeight;
+          const centerX = (startX + endX) / 2;
+          const matchNum = match.num || 1;
+
+          ctx.save();
+          ctx.font = `600 12px ${fontStack}`;
+          ctx.fillStyle = isCourt1 ? '#047857' : '#0369a1';
+          ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText(`第 ${matchNum} 场`, startX + 18, boxTop + boxH * 0.20);
+          ctx.restore();
+
+          const t1Players = extractPlayersFromTeam(match.t1);
+          const t2Players = extractPlayersFromTeam(match.t2);
+          const getW = (p) => weightMap[Object.keys(weightMap).find(k => k.toLowerCase() === p.toLowerCase())] || 0;
+          const w1 = t1Players.reduce((s, p) => s + getW(p), 0);
+          const w2 = t2Players.reduce((s, p) => s + getW(p), 0);
+          const netGap = Math.abs(w1 - w2);
+          let handicapTip = '';
+          if (w1 > 0 || w2 > 0) {
+            if (w1 === w2) handicapTip = '双方种子抵消 · 0:0 平开';
+            else handicapTip = w1 > w2 ? `左队让 ${netGap} 分 · 对面 ${netGap}:0 开局` : `右队让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
+          }
+
+          const rowMidY = boxTop + boxH * 0.50;
+          const boxW = isSingle ? 52 : (isCompact ? 40 : 44);
+          const boxH_dim = isSingle ? 35 : (isCompact ? 28 : 31);
+          const vsSpan = isSingle ? 36 : 28;
+          const boxY = Math.round(rowMidY - boxH_dim / 2);
+          const leftBoxX = Math.round(centerX - vsSpan / 2 - boxW);
+          const rightBoxX = Math.round(centerX + vsSpan / 2);
+
+          const renderBox = (x, y, w, h, val) => {
+            ctx.save();
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(x, y, w, h, 6); else ctx.rect(x, y, w, h);
+            ctx.fillStyle = '#ffffff'; ctx.fill();
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.6; ctx.stroke();
+            if (val !== '') {
+              ctx.fillStyle = '#0f172a'; ctx.font = `800 ${isSingle ? 19 : 16}px monospace`;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText(val, x + w / 2, y + h / 2 + 0.5);
+            }
+            ctx.restore();
+          };
+
+          renderBox(leftBoxX, boxY, boxW, boxH_dim, String(match.s1 || '').trim());
+          renderBox(rightBoxX, boxY, boxW, boxH_dim, String(match.s2 || '').trim());
+
+          ctx.save();
+          ctx.font = `800 ${isSingle ? 14 : 12.5}px ${fontStack}`;
+          ctx.fillStyle = '#d97706'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('vs', centerX, rowMidY - 0.5);
+
+          const teamPad = boxW + vsSpan / 2 + (isSingle ? 18 : 12);
+          ctx.font = `500 ${isSingle ? 21 : (isCompact ? 18.5 : 19.5)}px ${fontStack}`;
+          ctx.fillStyle = '#0f172a';
+          ctx.textAlign = 'right'; ctx.fillText(t1Players.join(' · '), centerX - teamPad, rowMidY);
+          ctx.textAlign = 'left'; ctx.fillText(t2Players.join(' · '), centerX + teamPad, rowMidY);
+          ctx.restore();
+
+          if (handicapTip) {
+            ctx.save();
+            ctx.font = `400 11.5px ${fontStack}`; ctx.fillStyle = '#b45309';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`(让分: ${handicapTip})`, centerX, boxTop + boxH * 0.83);
+            ctx.restore();
+          }
         };
 
-        if (isSingle) {
-          drawMatch(r.m1, colX[1], colX[2]);
-          ctx.fillStyle = '#64748b'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(r.rest || '全员上场', (colX[2] + colX[3]) / 2, curY + rowHeight / 2 + 5);
-        } else {
-          drawMatch(r.m1, colX[1], colX[2]);
-          drawMatch(r.m2, colX[2], colX[3]);
-          ctx.fillStyle = '#64748b'; ctx.font = '13px sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(r.rest || '全员上场', (colX[3] + colX[4]) / 2, curY + rowHeight / 2 + 5);
-        }
-        curY += rowHeight;
-      });
+        const drawRestColumn = (restText, startX, endX) => {
+          const centerX = (startX + endX) / 2;
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const cleanRest = (restText || '').trim();
+          if (!cleanRest || cleanRest === '全员上场') {
+            ctx.font = `400 13px ${fontStack}`; ctx.fillStyle = '#94a3b8';
+            ctx.fillText('全员上场', centerX, currentY + rowHeight / 2);
+          } else {
+            const list = parseRosterList(cleanRest);
+            ctx.font = `400 ${isCompact ? 13.5 : 14.5}px ${fontStack}`; ctx.fillStyle = '#475569';
+            ctx.fillText(list.join('  ·  '), centerX, currentY + rowHeight * 0.46);
+            ctx.font = `400 11px ${fontStack}`; ctx.fillStyle = '#94a3b8';
+            ctx.fillText(`(建议执裁: ${list[0]})`, centerX, currentY + rowHeight * 0.76);
+          }
+          ctx.restore();
+        };
 
-      const dataUrl = canvas.toDataURL('image/png');
-      deliverGeneratedImage(dataUrl, `schedule-ordersheet.png`, '🖼️ A4 秩序册已就绪');
+        appState.schedule.forEach((r, idx) => {
+          if (idx % 2 === 1) { ctx.fillStyle = '#fafbfc'; ctx.fillRect(40, currentY, width - 80, rowHeight); }
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1; ctx.strokeRect(40, currentY, width - 80, rowHeight);
+          ctx.beginPath();
+          for (let c = 1; c < colX.length - 1; c++) {
+            ctx.moveTo(colX[c], currentY); ctx.lineTo(colX[c], currentY + rowHeight);
+          }
+          ctx.stroke();
+
+          const roundCenterX = (colX[0] + colX[1]) / 2;
+          ctx.save();
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `600 ${isCompact ? 12 : 13}px ${fontStack}`; ctx.fillStyle = '#64748b';
+          ctx.fillText('第', roundCenterX, currentY + rowHeight * 0.23);
+          ctx.font = `900 ${isCompact ? 17 : 19}px monospace`; ctx.fillStyle = '#0f172a';
+          ctx.fillText(`${r.round}`, roundCenterX, currentY + rowHeight * 0.50);
+          ctx.font = `600 ${isCompact ? 12 : 13}px ${fontStack}`; ctx.fillStyle = '#64748b';
+          ctx.fillText('轮', roundCenterX, currentY + rowHeight * 0.77);
+          ctx.restore();
+
+          if (isSingle) {
+            drawCompactCourtMatch(r.m1, colX[1], colX[2], true);
+            drawRestColumn(r.rest, colX[2], colX[3]);
+          } else {
+            drawCompactCourtMatch(r.m1, colX[1], colX[2], true);
+            drawCompactCourtMatch(r.m2, colX[2], colX[3], false);
+            drawRestColumn(r.rest, colX[3], colX[4]);
+          }
+          currentY += rowHeight;
+        });
+
+        const boxX = 40, boxY = height - 146, boxW = width - 80, boxH = 68;
+        ctx.save();
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(boxX, boxY, boxW, boxH, 8); else ctx.rect(boxX, boxY, boxW, boxH);
+        ctx.fillStyle = '#fffdf7'; ctx.fill();
+        ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = 'bold 13.5px ' + fontStack; ctx.fillStyle = '#b45309';
+        ctx.fillText('📌 现场执裁与让分规范：', boxX + 14, boxY + 22);
+        ctx.font = 'bold 13px ' + fontStack; ctx.fillStyle = '#1e293b';
+        ctx.fillText(`👑 特选种子：${appState.rulesConfig?.handicapPlayer || '种子选手'}`, boxX + 180, boxY + 22);
+        ctx.fillStyle = '#059669';
+        ctx.fillText(`⚡ 赛制基准：${pointsCap}`, boxX + 520, boxY + 22);
+        ctx.font = '12px ' + fontStack; ctx.fillStyle = '#334155';
+        ctx.fillText(`🏸 让分细则：双方队伍种子专属分相加，差额大的一方让分，对方开局领先净差分值；负重相同 0:0 平开。`, boxX + 14, boxY + 47);
+        ctx.restore();
+
+        ctx.fillStyle = '#334155'; ctx.font = 'bold 12px ' + fontStack; ctx.textAlign = 'left';
+        ctx.fillText('📋 执裁记分员：_______________    赛务组核验：_______________', 40, height - 44);
+        ctx.textAlign = 'right'; ctx.font = '600 11px ' + fontStack;
+        ctx.fillStyle = '#64748b';
+        ctx.fillText('思之所向·行之必达  |  © 2026 SODA—达！', width - 40, height - 20);
+
+        return canvas;
+      }
+
+      let dataUrl = null;
+      try {
+        dataUrl = buildOrderSheetCanvas(true).toDataURL('image/png');
+      } catch (err) {
+        dataUrl = buildOrderSheetCanvas(false).toDataURL('image/png');
+      }
+
+      deliverGeneratedImage(dataUrl, `badminton-ordersheet_${new Date().toISOString().slice(0, 10)}.png`, '🖼️ A4 单页秩序册已就绪');
     } catch (e) {
       alert('导出秩序册失败：' + e.message);
     }
@@ -3851,61 +4098,375 @@ ${list.trim()}`;
     safeAction('打印秩序册', () => exportScheduleText());
   }
 
-  // 9:16 高能战报海报导出
+  /* ==========================================================================
+     📸 9:16 高能翡翠极光战报海报生成引擎 (100% 像素级对齐消费端 recap 图 3)
+     ========================================================================== */
   async function generateBattlePosterDataUrl() {
     const { ranked } = calculateStats();
-    if (ranked.length === 0) { alert('暂无战况数据！'); return null; }
+    if (!ranked || ranked.length === 0) {
+      alert('暂无完赛数据可生成海报！');
+      return null;
+    }
 
     const width = 1080, height = 1920;
     const canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     const ctx = canvas.getContext('2d');
+    const fontStack = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif';
 
-    const grad = ctx.createRadialGradient(width / 2, 200, 50, width / 2, 800, width);
-    grad.addColorStop(0, '#065f46');
-    grad.addColorStop(0.6, '#042f2e');
-    grad.addColorStop(1, '#021e17');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, width, height);
+    // 1. 背景层
+    let bgDrawn = false;
+    const activeBgSource = appState.customPosterBg || appState.customHeaderBg;
+    if (activeBgSource) {
+      try {
+        const bgImg = new Image();
+        await new Promise((res, rej) => { bgImg.onload = res; bgImg.onerror = rej; bgImg.src = activeBgSource; });
+        const ratio = Math.max(width / bgImg.naturalWidth, height / bgImg.naturalHeight);
+        const shiftX = (width - bgImg.naturalWidth * ratio) / 2;
+        const shiftY = (height - bgImg.naturalHeight * ratio) / 2;
+        ctx.drawImage(bgImg, 0, 0, bgImg.naturalWidth, bgImg.naturalHeight, shiftX, shiftY, bgImg.naturalWidth * ratio, bgImg.naturalHeight * ratio);
+        ctx.fillStyle = 'rgba(4, 47, 46, 0.85)';
+        ctx.fillRect(0, 0, width, height);
+        bgDrawn = true;
+      } catch (e) { bgDrawn = false; }
+    }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 44px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(document.getElementById('brandName')?.innerText || '球个乐羽毛球', width / 2, 120);
+    if (!bgDrawn) {
+      const bgGrad = ctx.createRadialGradient(width / 2, height * 0.1, 40, width / 2, height * 0.5, width * 0.95);
+      bgGrad.addColorStop(0, '#065f46');
+      bgGrad.addColorStop(0.55, '#042f2e');
+      bgGrad.addColorStop(1, '#021e17');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
 
-    ctx.fillStyle = '#fde047';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText('⚡ 挥拍充气 · 上班发力 | 赛况荣誉战报', width / 2, 170);
+      // 双层微光
+      ctx.save();
+      ctx.translate(width / 2, -20);
+      ctx.scale(1.3, 0.75);
+      const ambGrad = ctx.createRadialGradient(0, 0, 40, 0, 0, 680);
+      ambGrad.addColorStop(0.00, 'rgba(52, 211, 153, 0.13)');
+      ambGrad.addColorStop(0.28, 'rgba(16, 185, 129, 0.07)');
+      ambGrad.addColorStop(0.65, 'rgba(4, 47, 46, 0.02)');
+      ambGrad.addColorStop(1.00, 'rgba(4, 47, 46, 0)');
+      ctx.fillStyle = ambGrad;
+      ctx.beginPath(); ctx.arc(0, 0, 680, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
 
-    let startY = 250;
-    const cardH = 92, gap = 16;
-    ranked.slice(0, 10).forEach((p, idx) => {
-      ctx.fillStyle = idx === 0 ? 'rgba(245, 158, 11, 0.25)' : 'rgba(255, 255, 255, 0.08)';
-      ctx.strokeStyle = idx === 0 ? '#fde047' : 'rgba(255, 255, 255, 0.15)';
-      ctx.lineWidth = 1.5;
+    // 2. 品牌 Logo
+    const headerTopY = 54;
+    const logoCenterY = headerTopY + 44;
+    const logoImg = document.getElementById('companyLogoImg');
+    let logoDrawn = false;
+    if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+      try {
+        const nw = logoImg.naturalWidth, nh = logoImg.naturalHeight;
+        const scale = Math.min(280 / nw, 88 / nh);
+        const dw = nw * scale, dh = nh * scale;
+        ctx.drawImage(logoImg, (width - dw) / 2, logoCenterY - dh / 2, dw, dh);
+        logoDrawn = true;
+      } catch (e) { logoDrawn = false; }
+    }
+    if (!logoDrawn) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff'; ctx.font = '34px sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('🏸', width / 2, logoCenterY);
+      ctx.restore();
+    }
+
+    // 3. 品牌名与标语
+    const brandName = (document.getElementById('brandName')?.innerText || '球个乐羽毛球').trim();
+    const brandTitleY = headerTopY + 118;
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const titleGrad = ctx.createLinearGradient(0, brandTitleY - 20, 0, brandTitleY + 20);
+    titleGrad.addColorStop(0, '#ffffff'); titleGrad.addColorStop(0.6, '#ecfdf5'); titleGrad.addColorStop(1, '#a7f3d0');
+    ctx.fillStyle = titleGrad;
+    ctx.font = '800 38px ' + fontStack;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 3;
+    ctx.fillText(brandName, width / 2, brandTitleY);
+    ctx.restore();
+
+    const slogan = (document.getElementById('brandSlogan')?.innerText || '⚡ 挥拍充气 · 上班发力').trim();
+    const sloganY = headerTopY + 162;
+    ctx.save();
+    ctx.font = '600 13.5px ' + fontStack;
+    ctx.fillStyle = '#fef08a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(slogan, width / 2, sloganY);
+    ctx.restore();
+
+    // 4. 契约规则条
+    const rules = appState?.rulesConfig || { rewardCount: 3, penaltyCount: 3 };
+    const rCount = rules.rewardCount ?? 3;
+    const pCount = rules.penaltyCount ?? 3;
+    const itemLabel = (rules.rewardText || '').includes('下午茶') ? '下午茶' : ((rules.rewardText || '').includes('咖啡') ? '咖啡' : '奶茶');
+    const contractY = sloganY + 38;
+
+    const actualHitVips = ranked.filter(p => p.statusType === 'vip').map(p => p.name);
+    const deferNotice = actualHitVips.length > 0 ? ` (${actualHitVips.join('、')}仅荣誉榜首·奖励顺延)` : '';
+
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 17.5px ' + fontStack; ctx.fillStyle = '#fef08a';
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)'; ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    ctx.fillText(`本期奖惩规则 · 前 ${rCount} 位尊享${itemLabel}，末尾 ${pCount} 位全额赞助${deferNotice}`, width / 2, contractY);
+
+    const ruleRuleY = contractY + 28;
+    ctx.font = '500 12.5px ' + fontStack; ctx.fillStyle = 'rgba(203, 213, 225, 0.72)';
+    ctx.shadowColor = 'transparent';
+    ctx.fillText('积分排序规则：胜场数优先  ➔  净胜分优先  ➔  总得分优先', width / 2, ruleRuleY);
+    ctx.restore();
+
+    // 5. 3D 曜金勋章 (右上角)
+    const edNum = String(appState.tournamentEdition || '1').replace(/\D/g, '') || '1';
+    const now = new Date();
+    const sealDateStr = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
+    
+    ctx.save();
+    ctx.translate(915, 168);
+    const goldGrad = ctx.createLinearGradient(-92, -92, 92, 92);
+    goldGrad.addColorStop(0.00, '#FFE8A3'); goldGrad.addColorStop(0.25, '#D4AF37');
+    goldGrad.addColorStop(0.50, '#FFF5D6'); goldGrad.addColorStop(0.75, '#996C16'); goldGrad.addColorStop(1.00, '#E6C265');
+    ctx.beginPath(); ctx.arc(0, 0, 92, 0, Math.PI * 2);
+    ctx.fillStyle = '#02261d'; ctx.fill();
+    ctx.strokeStyle = goldGrad; ctx.lineWidth = 2.5; ctx.stroke();
+
+    for (let i = 0; i < 24; i++) {
+      const angle = (i * Math.PI * 2) / 24;
+      ctx.beginPath(); ctx.moveTo(Math.cos(angle) * 16, Math.sin(angle) * 16);
+      ctx.lineTo(Math.cos(angle) * 74, Math.sin(angle) * 74);
+      ctx.strokeStyle = 'rgba(255, 232, 163, 0.08)'; ctx.lineWidth = 0.8; ctx.stroke();
+    }
+    ctx.fillStyle = goldGrad; ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🏸', 0, -32);
+    ctx.font = '900 32px ' + fontStack; ctx.fillText(`第 ${edNum} 期`, 0, 10);
+    ctx.font = '600 10px monospace'; ctx.fillStyle = 'rgba(255, 236, 174, 0.88)'; ctx.fillText(sealDateStr, 0, 37);
+    ctx.restore();
+
+    // 6. 核心图 3 风格积分卡片流 (等宽物理坐标对齐)
+    const AXIS_RANK_C = 88, AXIS_NAME_L = 155, AXIS_WINLOSS_R = 475, AXIS_DIFF_R = 675, AXIS_HONOR_C = 875;
+    const N = ranked.length;
+    const targetDockY = height - 272 - 18;
+    const availableTop = ruleRuleY + 30;
+    const availableBottom = targetDockY - 36;
+    const totalAvailableSpace = availableBottom - availableTop;
+
+    const thBoxH = 34, thToCardGap = 12;
+    let rGap = 16, baseHeight = 98;
+    if (N <= 6) { rGap = 26; baseHeight = 132; }
+    else if (N === 7) { rGap = 22; baseHeight = 120; }
+    else if (N === 8) { rGap = 18; baseHeight = 112; }
+    else if (N === 9) { rGap = 16; baseHeight = 104; }
+    else if (N === 10) { rGap = 14; baseHeight = 96; }
+    else if (N === 11) { rGap = 12; baseHeight = 88; }
+    else if (N === 12) { rGap = 11; baseHeight = 84; }
+
+    const calcTotalH = thBoxH + thToCardGap + (N * baseHeight) + ((N - 1) * rGap);
+    if (calcTotalH > totalAvailableSpace) {
+      rGap = 10;
+      baseHeight = Math.floor((totalAvailableSpace - thBoxH - thToCardGap - (N - 1) * rGap) / N);
+    }
+
+    const totalCardsH = (N * baseHeight) + ((N - 1) * rGap);
+    const centerOffset = Math.max(0, Math.floor((totalAvailableSpace - (thBoxH + thToCardGap + totalCardsH)) / 2));
+    const thBoxY = availableTop + centerOffset;
+    const thCenterY = thBoxY + thBoxH / 2;
+    const cardWidth = 1010;
+    const cardX = (width - cardWidth) / 2;
+
+    // 表头
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+    ctx.font = '600 14px ' + fontStack;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.fillText('排名', AXIS_RANK_C, thCenterY);
+    ctx.textAlign = 'left'; ctx.fillText('球友', AXIS_NAME_L, thCenterY);
+    ctx.textAlign = 'right'; ctx.fillText('胜 - 负', AXIS_WINLOSS_R, thCenterY);
+    ctx.textAlign = 'right'; ctx.fillText('净胜分 (得-失)', AXIS_DIFF_R, thCenterY);
+    ctx.textAlign = 'center'; ctx.fillText('本轮奖励', AXIS_HONOR_C, thCenterY);
+    ctx.restore();
+
+    // 逐行绘制
+    let curY = thBoxY + thBoxH + thToCardGap;
+    const uniformRadius = 18;
+
+    ranked.forEach((p, idx) => {
+      ctx.save();
+      const isVipPerson = (p.statusType === 'vip');
+      const isRank1 = (idx === 0);
+      const isSponsor = (p.statusType === 'sponsor');
+      const isTeaWinner = (p.statusType === 'tea') || (!isVipPerson && isRank1);
+      const isDeferredWinner = (isTeaWinner && idx >= 3);
+      const rHeight = baseHeight;
+      const rowCenterY = Math.round(curY + rHeight / 2);
+
+      let cardGradStart, cardGradEnd;
+      let borderStrokeColor = 'rgba(255, 255, 255, 0.1)';
+      let borderWidth = 1.2;
+
+      // 🏆 1:1 对齐图 3 专属微晶材质
+      if (isRank1 && isTeaWinner) {
+        cardGradStart = '#9a4708'; cardGradEnd = '#ba5d0c';
+        borderStrokeColor = '#fde047'; borderWidth = 2.2;
+        ctx.shadowColor = 'rgba(250, 204, 21, 0.42)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 4;
+      } else if (isTeaWinner) {
+        cardGradStart = '#853808'; cardGradEnd = '#9c4309';
+        borderStrokeColor = 'rgba(253, 224, 71, 0.68)'; borderWidth = 1.4;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.22)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
+      } else if (isVipPerson) {
+        cardGradStart = 'rgba(226, 232, 240, 0.22)'; cardGradEnd = 'rgba(148, 163, 184, 0.10)';
+        borderStrokeColor = 'rgba(226, 232, 240, 0.75)'; borderWidth = 1.8;
+      } else if (isSponsor) {
+        cardGradStart = 'rgba(220, 38, 38, 0.18)'; cardGradEnd = 'rgba(185, 28, 28, 0.08)';
+        borderStrokeColor = 'rgba(248, 113, 113, 0.45)'; borderWidth = 1.4;
+      } else {
+        const isEven = (idx % 2 === 0);
+        cardGradStart = isEven ? 'rgba(255, 255, 255, 0.07)' : 'rgba(255, 255, 255, 0.035)';
+        cardGradEnd = isEven ? 'rgba(255, 255, 255, 0.04)' : 'rgba(255, 255, 255, 0.015)';
+        borderStrokeColor = isEven ? 'rgba(255, 255, 255, 0.11)' : 'rgba(255, 255, 255, 0.07)';
+      }
+
       ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(80, startY, width - 160, cardH, 16);
-      else ctx.rect(80, startY, width - 160, cardH);
-      ctx.fill(); ctx.stroke();
+      if (ctx.roundRect) ctx.roundRect(cardX, curY, cardWidth, rHeight, uniformRadius);
+      else ctx.rect(cardX, curY, cardWidth, rHeight);
+      ctx.closePath();
 
-      ctx.fillStyle = idx === 0 ? '#fde047' : '#ffffff';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText(`${idx + 1}.  ${p.name}`, 120, startY + cardH / 2 + 10);
+      const cGrad = ctx.createLinearGradient(cardX, curY, cardX + cardWidth, curY + rHeight);
+      cGrad.addColorStop(0, cardGradStart); cGrad.addColorStop(1, cardGradEnd);
+      ctx.fillStyle = cGrad;
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = borderStrokeColor;
+      ctx.lineWidth = borderWidth;
+      ctx.stroke();
 
+      // 排名圆标
+      const badgeRadius = Math.min(22, Math.floor(rHeight * 0.23));
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(AXIS_RANK_C, rowCenterY, badgeRadius, 0, Math.PI * 2);
+
+      if (idx < 3) {
+        let metalGrad = ctx.createLinearGradient(AXIS_RANK_C, rowCenterY - badgeRadius, AXIS_RANK_C, rowCenterY + badgeRadius);
+        let textColor = '#ffffff';
+        if (idx === 0) {
+          metalGrad.addColorStop(0, '#fef9c3'); metalGrad.addColorStop(0.4, '#facc15'); metalGrad.addColorStop(1, '#b45309');
+          textColor = '#78350f';
+        } else if (idx === 1) {
+          metalGrad.addColorStop(0, '#ffffff'); metalGrad.addColorStop(0.5, '#f1f5f9'); metalGrad.addColorStop(1, '#cbd5e1');
+          textColor = '#1e293b';
+        } else {
+          metalGrad.addColorStop(0, '#ffedd5'); metalGrad.addColorStop(0.5, '#fb923c'); metalGrad.addColorStop(1, '#9a3412');
+          textColor = '#431407';
+        }
+        ctx.fillStyle = metalGrad; ctx.fill();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = textColor;
+        ctx.font = '800 21px ' + fontStack;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${idx + 1}`, AXIS_RANK_C, rowCenterY);
+      } else {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.font = '700 22px ' + fontStack;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(`${idx + 1}`, AXIS_RANK_C, rowCenterY);
+      }
+      ctx.restore();
+
+      // 姓名 (全员在 AXIS_NAME_L 对齐)
+      ctx.save();
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isVipPerson ? '#f1f5f9' : '#ffffff';
+      ctx.font = '600 25px ' + fontStack;
+      ctx.fillText(p.name, AXIS_NAME_L, rowCenterY);
+
+      // 胜 - 负
       ctx.textAlign = 'right';
-      ctx.font = '22px monospace';
-      ctx.fillText(`${p.wins}胜${p.losses}负 | 净胜 ${p.diff > 0 ? `+${p.diff}` : p.diff}`, width - 120, startY + cardH / 2 + 8);
+      ctx.font = '500 24px monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillText(`${p.wins} - ${p.losses}`, AXIS_WINLOSS_R, rowCenterY);
 
-      startY += cardH + gap;
+      // 净胜分
+      const diffVal = p.diff;
+      const diffText = diffVal > 0 ? `+${diffVal}` : `${diffVal}`;
+      ctx.font = '700 25px monospace';
+      ctx.fillStyle = diffVal > 0 ? '#fde047' : (diffVal < 0 ? '#fca5a5' : 'rgba(255,255,255,0.85)');
+      ctx.fillText(diffText, AXIS_DIFF_R, rowCenterY);
+
+      // 本轮奖励胶囊文案 (100% 同步消费端图 3)
+      let pillText = p.statusLabel || '完赛';
+      let badgeTextColor = 'rgba(255, 255, 255, 0.75)';
+
+      if (isVipPerson) {
+        badgeTextColor = '#e2e8f0';
+      } else if (isRank1 || isTeaWinner) {
+        badgeTextColor = '#ffffff';
+      } else if (isSponsor) {
+        badgeTextColor = '#fca5a5';
+      } else {
+        badgeTextColor = 'rgba(203, 213, 225, 0.65)';
+      }
+
+      ctx.font = '600 17px ' + fontStack;
+      ctx.fillStyle = badgeTextColor;
+      ctx.textAlign = 'center';
+      ctx.fillText(pillText, AXIS_HONOR_C, rowCenterY);
+      ctx.restore();
+
+      ctx.restore();
+      curY += rHeight + rGap;
     });
+
+    // 7. 底部微晶悬浮二维码舱
+    const dockW = 324, dockH = 272;
+    const dockX = (width - dockW) / 2, dockY = height - dockH - 18;
+
+    ctx.save();
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dockX, dockY, dockW, dockH, 20); else ctx.rect(dockX, dockY, dockW, dockH);
+    ctx.fillStyle = '#021c16'; ctx.fill();
+    ctx.strokeStyle = '#d4af37'; ctx.lineWidth = 1; ctx.stroke();
+
+    const qrSize = 184;
+    const qrX = (width - qrSize) / 2, qrY = dockY + 18;
+    const fallbackQr = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M10 10h30v30h-30z M16 16v18h18v-18z M22 22h6v6h-6z M60 10h30v30h-30z M66 16v18h18v-18z M72 22h6v6h-6z M10 60h30v30h-30z M16 66v18h18v-18z M22 72h6v6h-6z M46 12h8v8h-8z M46 26h8v8h-8z M12 46h8v8h-8z M26 46h8v8h-8z M46 46h8v8h-8z M60 46h12v6h-12z M78 46h12v6h-12z M46 60h8v12h-8z M46 78h8v12h-8z M60 60h8v8h-8z M74 60h8v8h-8z M66 74h8v8h-8z M80 74h10v16h-10z M60 84h12v6h-12z' fill='%2334d399'/><circle cx='50' cy='50' r='10' fill='none' stroke='%23fde047' stroke-width='2'/></svg>";
+    try {
+      const qImg = new Image();
+      await new Promise((res, rej) => { qImg.onload = res; qImg.onerror = rej; qImg.src = appState.customPosterQr || fallbackQr; });
+      ctx.drawImage(qImg, qrX, qrY, qrSize, qrSize);
+    } catch (e) {}
+
+    // 精密光学四角钛金对焦标靶
+    const reticlePad = 8;
+    const rX1 = qrX - reticlePad, rY1 = qrY - reticlePad;
+    const rX2 = qrX + qrSize + reticlePad, rY2 = qrY + qrSize + reticlePad;
+    const rLen = 14;
+    ctx.strokeStyle = '#FFE5A3'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(rX1, rY1 + rLen); ctx.lineTo(rX1, rY1); ctx.lineTo(rX1 + rLen, rY1);
+    ctx.moveTo(rX2 - rLen, rY1); ctx.lineTo(rX2, rY1); ctx.lineTo(rX2, rY1 + rLen);
+    ctx.moveTo(rX1, rY2 - rLen); ctx.lineTo(rX1, rY2); ctx.lineTo(rX1 + rLen, rY2);
+    ctx.moveTo(rX2 - rLen, rY2); ctx.lineTo(rX2, rY2); ctx.lineTo(rX2, rY2 - rLen);
+    ctx.stroke();
+
+    ctx.textAlign = 'center'; ctx.font = '500 12px ' + fontStack; ctx.fillStyle = '#ffffff';
+    ctx.fillText('长按识别二维码 · 查看完整赛程与比分', width / 2, qrY + qrSize + 32);
+    ctx.restore();
 
     return canvas.toDataURL('image/png');
   }
 
   async function exportBattlePoster() {
-    const url = await generateBattlePosterDataUrl();
-    if (url) deliverGeneratedImage(url, `battle-poster.png`, '📸 高定战报海报已就绪');
+    try {
+      const url = await generateBattlePosterDataUrl();
+      if (url) {
+        const edNum = String(appState.tournamentEdition || '1').replace(/\D/g, '') || '1';
+        deliverGeneratedImage(url, `badminton-poster_vol-${edNum}.png`, '📸 移动端高定战报已就绪');
+      }
+    } catch (err) {
+      alert('生成海报遇到异常：' + err.message);
+    }
   }
 
   function safeExportBattlePoster() {
