@@ -388,6 +388,61 @@
       box-shadow: 0 2px 6px rgba(6, 95, 70, 0.18);
     }
 
+    /* 🎛️ 平铺式高定微晶胶囊控制器 (彻底告别系统黑色下拉框) */
+    .segmented-pill-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .segmented-pill-btn {
+      padding: 7px 2px;
+      border-radius: 8px;
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .segmented-pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .segmented-pill-btn.active {
+      background: #ecfdf5 !important;
+      border-color: #10b981 !important;
+      color: #047857 !important;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
+    }
+
+    /* 📱 自定义触发器伪输入框 (替代选手原生 select) */
+    .custom-select-trigger {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e293b;
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .custom-select-trigger:active {
+      background: #f8fafc;
+    }
+
     /* 🎯 选手专属赛程舱 (recap 像素级复刻) */
     .spotlight-box {
       background: #ffffff;
@@ -1918,15 +1973,25 @@
       <button class="modal-close" onclick="closeSwapPlayerModal()">×</button>
     </div>
     <div class="modal-body">
+      <!-- 隐藏原生 select 保持数据完全兼容 -->
+      <select id="swapPlayerSelectA" style="display:none;"></select>
+      <select id="swapPlayerSelectB" style="display:none;"></select>
+
       <div style="display:grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items:center;">
         <div>
-          <label style="font-size:11px; font-weight:700;">选手 A</label>
-          <select id="swapPlayerSelectA" class="roster-input"></select>
+          <label style="font-size:11px; font-weight:700; color:#64748b;">选手 A</label>
+          <div class="custom-select-trigger" id="swapTriggerA" onclick="openPlayerPickerSheet('A')">
+            <span id="swapTriggerLabelA">— 请选择 —</span>
+            <span style="font-size:10px; color:#94a3b8;">▾</span>
+          </div>
         </div>
         <div style="font-size:18px; font-weight:900; color:#ea580c; text-align:center; padding-top:14px;">⇄</div>
         <div>
-          <label style="font-size:11px; font-weight:700;">选手 B</label>
-          <select id="swapPlayerSelectB" class="roster-input"></select>
+          <label style="font-size:11px; font-weight:700; color:#64748b;">选手 B</label>
+          <div class="custom-select-trigger" id="swapTriggerB" onclick="openPlayerPickerSheet('B')">
+            <span id="swapTriggerLabelB">— 请选择 —</span>
+            <span style="font-size:10px; color:#94a3b8;">▾</span>
+          </div>
         </div>
       </div>
       <div style="margin-top:6px; padding-top:10px; border-top:1px dashed #e2e8f0;">
@@ -1981,15 +2046,18 @@
       <!-- 1. 比赛规则与让分配置 -->
       <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">📌 比赛规则与让分配置</div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <!-- 平铺 4 格赛制微晶胶囊 (隐藏旧 input，值严格保真) -->
+        <input type="hidden" id="cfgPointsCap" value="21分制（抢21）">
         <div style="grid-column: span 2;">
-          <label style="font-size:11px; font-weight:700;">基准赛制</label>
-          <select id="cfgPointsCap" class="roster-input" style="font-weight:700;">
-            <option value="21分制（抢21）">21分制（抢21 · 标准畅打）</option>
-            <option value="15分制（抢15）">15分制（抢15 · 团建爆款）</option>
-            <option value="11分制（抢11）">11分制（抢11 · 极速轮转）</option>
-            <option value="30分制（抢30）">30分制（抢30 · 一局定胜）</option>
-          </select>
+          <label style="font-size:11px; font-weight:700; color:#334155;">基准赛制 (点击切换)</label>
+          <div class="segmented-pill-group" id="pointsCapPillGroup">
+            <button type="button" class="segmented-pill-btn" onclick="selectPointsCapPill('11分制（抢11）')">11分制</button>
+            <button type="button" class="segmented-pill-btn" onclick="selectPointsCapPill('15分制（抢15）')">15分制</button>
+            <button type="button" class="segmented-pill-btn active" onclick="selectPointsCapPill('21分制（抢21）')">21分制</button>
+            <button type="button" class="segmented-pill-btn" onclick="selectPointsCapPill('30分制（抢30）')">30分制</button>
+          </div>
         </div>
+
         <div style="grid-column: span 2;">
           <label style="font-size:11px; font-weight:700;">种子选手负荷分 (例: 阿达:12, 阿尧:8)</label>
           <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名，多位逗号隔开">
@@ -2018,32 +2086,28 @@
 
       <!-- 2. 赛后奖惩机制配置 -->
       <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-top:4px;">☕ 赛后奖惩机制配置</div>
-      <div style="display:grid; grid-template-columns: 1fr 2fr; gap: 8px;">
-        <div>
-          <label style="font-size:11px; font-weight:700;">优胜名额</label>
-          <input type="number" id="cfgRewardCount" class="roster-input" value="3" min="0" max="10">
+      <input type="hidden" id="cfgRewardText" value="获赠次日美味奶茶！">
+      <input type="hidden" id="cfgPenaltyText" value="全额承包优胜者的次日奶茶！">
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div>
+            <label style="font-size:11px; font-weight:700;">优胜奖励名额</label>
+            <input type="number" id="cfgRewardCount" class="roster-input" value="3" min="0" max="10">
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700;">赛后赞助名额</label>
+            <input type="number" id="cfgPenaltyCount" class="roster-input" value="3" min="0" max="10">
+          </div>
         </div>
+
         <div>
-          <label style="font-size:11px; font-weight:700;">优胜奖励文案 (预设)</label>
-          <select id="cfgRewardText" class="roster-input" style="font-weight:600;">
-            <option value="获赠次日美味奶茶！">🧋 获赠次日美味奶茶！</option>
-            <option value="获赠次日清爽饮料！">🥤 获赠次日清爽饮料！</option>
-            <option value="获赠次日提神咖啡！">☕ 获赠次日提神咖啡！</option>
-            <option value="获赠次日美味下午茶！">🍰 获赠次日美味下午茶！</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">赞助名额</label>
-          <input type="number" id="cfgPenaltyCount" class="roster-input" value="3" min="0" max="10">
-        </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">赞助契约文案 (预设)</label>
-          <select id="cfgPenaltyText" class="roster-input" style="font-weight:600;">
-            <option value="全额承包优胜者的次日奶茶！">🧋 全额承包优胜者的次日奶茶！</option>
-            <option value="全额承包优胜者的清爽饮料！">🥤 全额承包优胜者的清爽饮料！</option>
-            <option value="全额承包优胜者的提神咖啡！">☕ 全额承包优胜者的提神咖啡！</option>
-            <option value="全额承包优胜者的下午茶赞助款！">🍰 全额承包优胜者的下午茶赞助款！</option>
-          </select>
+          <label style="font-size:11px; font-weight:700; color:#334155;">奖惩标的 (选择后自动联动优胜与赞助契约)</label>
+          <div class="segmented-pill-group" id="rewardPillGroup">
+            <button type="button" class="segmented-pill-btn active" onclick="selectRewardPill('获赠次日美味奶茶！', '全额承包优胜者的次日奶茶！')">🧋 奶茶</button>
+            <button type="button" class="segmented-pill-btn" onclick="selectRewardPill('获赠次日清爽饮料！', '全额承包优胜者的清爽饮料！')">🥤 饮料</button>
+            <button type="button" class="segmented-pill-btn" onclick="selectRewardPill('获赠次日提神咖啡！', '全额承包优胜者的提神咖啡！')">☕ 咖啡</button>
+            <button type="button" class="segmented-pill-btn" onclick="selectRewardPill('获赠次日美味下午茶！', '全额承包优胜者的下午茶赞助款！')">🍰 下午茶</button>
+          </div>
         </div>
       </div>
 
@@ -2202,6 +2266,18 @@
       <button class="btn btn-ghost" onclick="closeUnlockModal()">取消</button>
       <button class="btn btn-smart" onclick="confirmAdminUnlock()">🔓 确认解锁</button>
     </div>
+  </div>
+</div>
+
+<!-- 📱 iOS 微晶风格选手单选底部抽屉 (彻底终结系统黑色粗糙弹窗) -->
+<div class="action-sheet-overlay" id="playerPickerSheetOverlay" onclick="if(event.target === this) closePlayerPickerSheet()">
+  <div class="action-sheet-drawer" style="max-height: 60vh;">
+    <div class="action-sheet-handle"></div>
+    <div class="action-sheet-header">
+      <div class="action-sheet-title" id="playerPickerSheetTitle">选择选手</div>
+      <button type="button" class="action-sheet-close" onclick="closePlayerPickerSheet()">×</button>
+    </div>
+    <div id="playerPickerList" style="display:flex; flex-direction:column; gap:2px; background:#fff; border-radius:12px; border:1px solid #e2e8f0; overflow:hidden;"></div>
   </div>
 </div>
 
@@ -3380,6 +3456,104 @@
     document.getElementById('swapPlayerModal')?.classList.remove('active');
   }
 
+  /* ==========================================================================
+     🎛️ 平铺微晶胶囊选择控制器 (100% 告别原生 select)
+     ========================================================================== */
+  function selectPointsCapPill(capText, triggerVibrate = true) {
+    if (triggerVibrate) triggerHaptic(10);
+    const hiddenInp = document.getElementById('cfgPointsCap');
+    if (hiddenInp) hiddenInp.value = capText;
+
+    document.querySelectorAll('#pointsCapPillGroup .segmented-pill-btn').forEach(btn => {
+      const isMatch = btn.innerText.includes(capText.slice(0, 3));
+      btn.classList.toggle('active', isMatch);
+    });
+  }
+
+  function selectRewardPill(rewardText, penaltyText, triggerVibrate = true) {
+    if (triggerVibrate) triggerHaptic(10);
+    const rInp = document.getElementById('cfgRewardText');
+    const pInp = document.getElementById('cfgPenaltyText');
+    if (rInp) rInp.value = rewardText;
+    if (pInp) pInp.value = penaltyText;
+
+    let keyWord = '奶茶';
+    if (rewardText.includes('饮料')) keyWord = '饮料';
+    else if (rewardText.includes('咖啡')) keyWord = '咖啡';
+    else if (rewardText.includes('下午茶')) keyWord = '下午茶';
+
+    document.querySelectorAll('#rewardPillGroup .segmented-pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.innerText.includes(keyWord));
+    });
+  }
+
+  /* ==========================================================================
+     📱 iOS 微晶选手单选抽屉控制器 (替代原生 select 黑框)
+     ========================================================================== */
+  let currentPlayerPickerTarget = 'A'; // 'A' | 'B'
+
+  function openPlayerPickerSheet(targetKey) {
+    triggerHaptic(12);
+    currentPlayerPickerTarget = targetKey;
+    const titleEl = document.getElementById('playerPickerSheetTitle');
+    if (titleEl) titleEl.innerText = `选择选手 ${targetKey}`;
+
+    const players = getAllActivePlayers();
+    const curVal = document.getElementById(`swapPlayerSelect${targetKey}`)?.value;
+    const listEl = document.getElementById('playerPickerList');
+
+    if (listEl) {
+      listEl.innerHTML = players.map(p => {
+        const isSelected = (p === curVal);
+        return `
+          <div class="sheet-list-item" style="padding:13px 16px; cursor:pointer;" onclick="selectPlayerFromSheet('${escapeAttr(p)}')">
+            <span style="font-size:14px; font-weight:${isSelected ? '800' : '600'}; color:${isSelected ? '#059669' : '#1e293b'};">${escapeHtml(p)}</span>
+            ${isSelected ? '<span style="color:#059669; font-weight:900; font-size:15px;">✓</span>' : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('playerPickerSheetOverlay')?.classList.add('active');
+  }
+
+  function closePlayerPickerSheet() {
+    document.getElementById('playerPickerSheetOverlay')?.classList.remove('active');
+  }
+
+  function selectPlayerFromSheet(playerName) {
+    triggerHaptic(10);
+    const sel = document.getElementById(`swapPlayerSelect${currentPlayerPickerTarget}`);
+    const lbl = document.getElementById(`swapTriggerLabel${currentPlayerPickerTarget}`);
+    if (sel) sel.value = playerName;
+    if (lbl) lbl.innerText = playerName;
+    closePlayerPickerSheet();
+  }
+
+  function openSwapPlayerModal() {
+    if (isLockedMode) return;
+    const players = getAllActivePlayers();
+    if (players.length < 2) { alert('赛程选手不足 2 人，无法对调！'); return; }
+
+    const selA = document.getElementById('swapPlayerSelectA');
+    const selB = document.getElementById('swapPlayerSelectB');
+    const lblA = document.getElementById('swapTriggerLabelA');
+    const lblB = document.getElementById('swapTriggerLabelB');
+
+    const opts = players.map(p => `<option value="${escapeAttr(p)}">${escapeHtml(p)}</option>`).join('');
+    if (selA) selA.innerHTML = opts;
+    if (selB) selB.innerHTML = opts;
+
+    const pA = players[0] || '';
+    const pB = players[1] || '';
+    if (selA) selA.value = pA;
+    if (selB) selB.value = pB;
+    if (lblA) lblA.innerText = pA;
+    if (lblB) lblB.innerText = pB;
+
+    document.getElementById('swapPlayerModal')?.classList.add('active');
+  }
+
   function confirmSwapPlayers() {
     const pA = document.getElementById('swapPlayerSelectA')?.value;
     const pB = document.getElementById('swapPlayerSelectB')?.value;
@@ -3503,47 +3677,17 @@
     if (isLockedMode) return;
     const c = appState.rulesConfig || {};
 
-    // 1. 基准赛制智能匹配
-    const pointsSelect = document.getElementById('cfgPointsCap');
-    if (pointsSelect) {
-      const curCap = (c.pointsCap || '21分制（抢21）').trim();
-      let matched = false;
-      for (let i = 0; i < pointsSelect.options.length; i++) {
-        if (pointsSelect.options[i].value === curCap || pointsSelect.options[i].value.includes(curCap.slice(0, 3))) {
-          pointsSelect.selectedIndex = i;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched && curCap) {
-        const customOpt = new Option(curCap, curCap);
-        pointsSelect.add(customOpt);
-        pointsSelect.value = curCap;
-      }
-    }
+    // 1. 基准赛制微晶胶囊高亮回显
+    const curCap = (c.pointsCap || '21分制（抢21）').trim();
+    selectPointsCapPill(curCap, false);
 
-    // 2. 种子选手负荷分回显
-    let formattedSeedStr = '';
-    if (c.handicapPlayers && Object.keys(c.handicapPlayers).length > 0) {
-      formattedSeedStr = Object.entries(c.handicapPlayers).map(([k, v]) => `${k}:${v}`).join(', ');
-    } else {
-      formattedSeedStr = c.handicapPlayer !== undefined ? c.handicapPlayer : '种子选手:8';
-    }
-    const handicapInput = document.getElementById('cfgHandicapPlayer');
-    if (handicapInput) {
-      handicapInput.value = formattedSeedStr;
-    }
+    // 2. 奖惩标的微晶胶囊高亮回显
+    const curReward = c.rewardText || '获赠次日美味奶茶！';
+    const curPenalty = c.penaltyText || '全额承包优胜者的次日奶茶！';
+    selectRewardPill(curReward, curPenalty, false);
 
-    document.getElementById('cfgHandicapDual').value = c.handicapDual !== undefined ? c.handicapDual : 14;
-    document.getElementById('cfgHandicapMen').value = c.handicapMen !== undefined ? c.handicapMen : 8;
-    document.getElementById('cfgHandicapMix').value = c.handicapMix !== undefined ? c.handicapMix : 10;
-    document.getElementById('cfgGenderMixVsWomen').value = c.genderMixVsWomen !== undefined ? c.genderMixVsWomen : 3;
-    document.getElementById('cfgGenderMenVsWomen').value = c.genderMenVsWomen !== undefined ? c.genderMenVsWomen : 0;
     document.getElementById('cfgRewardCount').value = c.rewardCount !== undefined ? c.rewardCount : 3;
-    document.getElementById('cfgRewardText').value = c.rewardText || '获赠次日美味奶茶！';
     document.getElementById('cfgPenaltyCount').value = c.penaltyCount !== undefined ? c.penaltyCount : 3;
-    document.getElementById('cfgPenaltyText').value = c.penaltyText || '全额承包优胜者的次日奶茶！';
-
     const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
