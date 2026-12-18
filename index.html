@@ -607,8 +607,8 @@
       letter-spacing: -0.1px;
     }
     .fixture-team-names.win {
-      color: #047857;
-      font-weight: 700;
+      color: #047857 !important;
+      font-weight: 700 !important;
     }
 
     .fixture-sep-dot {
@@ -691,16 +691,12 @@
       -moz-appearance: textfield;
       padding: 0;
     }
+    .mobile-score-input.win {
+      color: #047857 !important;
+    }
     .mobile-score-input::-webkit-outer-spin-button,
     .mobile-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
-
-    .trophy-mini-icon {
-      font-size: 11px;
-      margin: 0 2px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
 
     /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
     .clutch-tag {
@@ -2798,36 +2794,34 @@
 
       return `
         <div class="match-item court-${cNum} ${isHigh ? 'is-highlighted' : ''}" data-match-players="${escapeAttr(matchPlayers)}">
-          <!-- 1. 左轴稳健定宽 42px，彻底物理隔离 -->
-          <div class="fixture-time-axis" style="width: 42px;">
+          <!-- 1. 左轴黄金 36px 时间轴 -->
+          <div class="fixture-time-axis">
             <span class="fixture-round-num">第${roundNum}轮</span>
             ${isSingle ? '' : `<span class="fixture-court-sub">${cNum}号场</span>`}
           </div>
 
-          <!-- 2. 主队 (金杯移入名字内侧，贴近 VS 轴，绝不往左溢出) -->
+          <!-- 2. 主队 (纯色态标胜：彻底移除 🏆 图标，文字绝对靠右对齐) -->
           <div class="fixture-team-left">
             ${formatTeamNames(match.t1, t1Win, highlightArr)}
-            ${t1Win ? '<span class="trophy-mini-icon">🏆</span>' : ''}
           </div>
 
-          <!-- 3. 中央 VS 轴 -->
+          <!-- 3. 中央 VS 轴 (绝对中心对称点) -->
           <div class="fixture-center-axis">
             <span class="fixture-vs-tag">VS</span>
             ${handicapBadgeHtml}
           </div>
 
-          <!-- 4. 客队 (金杯紧随客队名字之后) -->
+          <!-- 4. 客队 (纯色态标胜：彻底移除 🏆 图标，文字绝对靠左对齐) -->
           <div class="fixture-team-right">
             ${formatTeamNames(match.t2, t2Win, highlightArr)}
-            ${t2Win ? '<span class="trophy-mini-icon">🏆</span>' : ''}
           </div>
 
-          <!-- 5. 右端比分槽：物理定宽 72px，险胜微晶角标置顶悬浮，不挤压排版 -->
+          <!-- 5. 右端比分槽 (固定 72px，胜方数字标绿，外挂险胜微晶角标) -->
           <div class="fixture-status-side">
             <div class="mobile-score-box">
-              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="${escapeAttr(match.s1)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's1', this.value)">
+              <input type="number" min="0" max="99" class="mobile-score-input ${t1Win ? 'win' : ''}" placeholder="0" value="${escapeAttr(match.s1)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's1', this.value)">
               <span class="mobile-score-colon">:</span>
-              <input type="number" min="0" max="99" class="mobile-score-input" placeholder="0" value="${escapeAttr(match.s2)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's2', this.value)">
+              <input type="number" min="0" max="99" class="mobile-score-input ${t2Win ? 'win' : ''}" placeholder="0" value="${escapeAttr(match.s2)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's2', this.value)">
               ${clutchBadge}
             </div>
           </div>
