@@ -2473,6 +2473,7 @@
       handicapDual: 14,
       handicapMix: 10,
       handicapMen: 8,
+      handicapMaxCap: 16, // 🛡️ 让分动态天花板：双特选种子合体叠加最高封顶 16分
       genderMixVsWomen: 3,
       genderMenVsWomen: 0,
       rewardCount: 3,
@@ -2828,19 +2829,29 @@
       const selectedArr = Array.from(activeFilterPlayers);
       const isHigh = hasFilter && selectedArr.length > 0 && selectedArr.every(p => allPlayers.includes(p));
 
-      // 实时让分计算
+      // 🛡️ 实时让分计算 (引入最高封顶 16 分熔断机制，坚决杜绝让爆赛局)
       const rules = appState.rulesConfig || {};
       const hMap = rules.handicapPlayers || parseHandicapWeightMap(rules.handicapPlayer, rules.handicapMen || 8);
-      let load1 = 0, load2 = 0;
-      t1Players.forEach(p => { if (hMap[p]) load1 += hMap[p]; });
-      t2Players.forEach(p => { if (hMap[p]) load2 += hMap[p]; });
+      const maxCap = Number(rules.handicapMaxCap) || 16;
+
+      let rawLoad1 = 0, rawLoad2 = 0;
+      t1Players.forEach(p => { if (hMap[p]) rawLoad1 += hMap[p]; });
+      t2Players.forEach(p => { if (hMap[p]) rawLoad2 += hMap[p]; });
+
+      // 单队叠加最高不得超越封顶上限
+      const load1 = Math.min(rawLoad1, maxCap);
+      const load2 = Math.min(rawLoad2, maxCap);
 
       let handicapBadgeHtml = '';
       if (load1 !== load2 && !hasScore) {
-        const diff = Math.abs(load1 - load2);
+        let diff = Math.abs(load1 - load2);
+        const isCapped = (rawLoad1 > maxCap || rawLoad2 > maxCap || diff >= maxCap);
+        if (diff > maxCap) diff = maxCap;
+
+        const capNotice = isCapped ? '(封顶)' : '';
         handicapBadgeHtml = load1 > load2 
-          ? `<span class="fixture-handicap-tag">左让${diff}分</span>` 
-          : `<span class="fixture-handicap-tag">右让${diff}分</span>`;
+          ? `<span class="fixture-handicap-tag">左让${diff}分${capNotice}</span>` 
+          : `<span class="fixture-handicap-tag">右让${diff}分${capNotice}</span>`;
       }
 
       const isClutch = hasScore && Math.abs(n1 - n2) <= 2;
