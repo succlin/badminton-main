@@ -640,6 +640,85 @@
       user-select: none;
     }
 
+    /* 👑 选手正上方“极光王冠”加冕 (垂直绝对居中，物理占位为0，绝不挤压对齐) */
+    .fixture-team-names {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+      white-space: nowrap;
+      letter-spacing: -0.1px;
+    }
+    .fixture-team-names.win {
+      color: #047857 !important;
+      font-weight: 700 !important;
+    }
+
+    .team-halo-crown {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 1px 2px rgba(245, 158, 11, 0.45));
+      animation: crownHaloIn 0.22s ease-out;
+      z-index: 2;
+    }
+
+    @keyframes crownHaloIn {
+      from { transform: translate(-50%, 4px) scale(0.6); opacity: 0; }
+      to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+
+    /* 🎯 垂直基准锁：右端一体化微晶比分槽 (恢复图1神级微晶胶囊) */
+    .fixture-status-side {
+      flex-shrink: 0;
+      width: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      user-select: none;
+      margin-left: 4px;
+    }
+
+    .mobile-score-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: #f8fafc;
+      padding: 2px 4px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      width: 66px;
+      box-sizing: border-box;
+    }
+
+    .mobile-score-input {
+      width: 25px;
+      height: 20px;
+      border: none !important;
+      background: transparent !important;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      outline: none;
+      -moz-appearance: textfield;
+      padding: 0;
+    }
+    .mobile-score-input.win {
+      color: #047857 !important;
+      font-weight: 900;
+    }
+    .mobile-score-input::-webkit-outer-spin-button,
+    .mobile-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
 
     /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
@@ -2687,22 +2766,24 @@
     const hasFilter = (activeFilterPlayers.size > 0);
     document.body.classList.toggle('has-filter', hasFilter);
 
-    // 格式化队伍名称 (纯净转播级流式排版，胜方文字与比分同步高亮翡翠绿)
+    // 格式化队伍名称 (胜方垂直正上方加冕 Halo 极光王冠，文字绝对不偏移)
     const formatTeamNames = (teamStr, isWin, highlightArr = []) => {
       const players = extractPlayersFromTeam(teamStr);
+      const haloCrown = isWin ? `<span class="team-halo-crown" title="胜方">👑</span>` : '';
+
       if (players.length <= 1) {
         const isSelf = highlightArr.includes(teamStr);
         const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
-        return `<span class="fixture-team-names ${isWin ? 'win' : ''}" style="${nameStyle}">${escapeHtml(teamStr)}</span>`;
+        return `<span class="fixture-team-names ${isWin ? 'win' : ''}" style="${nameStyle}">${haloCrown}${escapeHtml(teamStr)}</span>`;
       }
-      return `<span class="fixture-team-names ${isWin ? 'win' : ''}">${players.map(p => {
+      return `<span class="fixture-team-names ${isWin ? 'win' : ''}">${haloCrown}${players.map(p => {
         const isSelf = highlightArr.includes(p);
         const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
         return `<span style="${nameStyle}">${escapeHtml(p)}</span>`;
       }).join('<span class="fixture-sep-dot">·</span>')}</span>`;
     };
 
-    // 单场转播行生成器 (支持传入 input 同步双向录分)
+    // 单场转播行生成器 (一体化微晶比分胶囊 + 胜方数字标绿 + 外挂险胜角标)
     const renderResultMatch = (match, cNum, roundNum, rIdx, mKey, highlightArr = []) => {
       if (!match) return '';
       const n1 = parseInt(match.s1, 10), n2 = parseInt(match.s2, 10);
@@ -2744,7 +2825,7 @@
             ${isSingle ? '' : `<span class="fixture-court-sub">${cNum}号场</span>`}
           </div>
 
-          <!-- 2. 主队 (胜方名字右上角悬浮微型王冠，保持100%文字基准对齐) -->
+          <!-- 2. 主队 (胜方正上方悬浮皇冠，文字绝对右对齐) -->
           <div class="fixture-team-left">
             ${formatTeamNames(match.t1, t1Win, highlightArr)}
           </div>
@@ -2755,12 +2836,12 @@
             ${handicapBadgeHtml}
           </div>
 
-          <!-- 4. 客队 (胜方名字右上角悬浮微型王冠，保持100%文字基准对齐) -->
+          <!-- 4. 客队 (胜方正上方悬浮皇冠，文字绝对左对齐) -->
           <div class="fixture-team-right">
             ${formatTeamNames(match.t2, t2Win, highlightArr)}
           </div>
 
-          <!-- 5. 右端比分槽 (纯净72px，胜方比分微晶绿底高亮，右上角外挂险胜角标) -->
+          <!-- 5. 右端比分槽 (恢复图1神级一体化微晶胶囊，胜方数字标绿，外挂险胜角标) -->
           <div class="fixture-status-side">
             <div class="mobile-score-box">
               <input type="number" min="0" max="99" class="mobile-score-input ${t1Win ? 'win' : ''}" placeholder="0" value="${escapeAttr(match.s1)}" onchange="onScoreChange(${rIdx}, '${mKey}', 's1', this.value)">
