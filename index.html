@@ -617,100 +617,44 @@
       font-size: 8px;
     }
 
-    .fixture-center-axis {
-      flex-shrink: 0;
-      width: 26px;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      user-select: none;
-    }
-
-    .fixture-vs-tag {
-      font-size: 10.5px;
-      font-style: italic;
-      font-weight: 800;
-      color: #94a3b8;
-      line-height: 1;
-    }
-
-    .fixture-handicap-tag {
-      position: absolute;
-      top: 13px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.85);
-      font-size: 9.5px;
-      font-weight: 700;
-      color: #b45309;
-      background: #fef3c7;
-      border: 1px solid #fde68a;
-      padding: 0px 3px;
-      border-radius: 3px;
-      white-space: nowrap;
-      z-index: 2;
-    }
-
-    /* 🎯 垂直基准锁：右端比分槽严格固定 72px 宽度，绝对不允许伸缩摇摆 */
-    .fixture-status-side {
-      flex-shrink: 0;
-      width: 72px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      position: relative;
-      user-select: none;
-      margin-left: 4px;
-    }
-
-    .mobile-score-box {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      background: #f8fafc;
-      padding: 2px 4px;
-      border-radius: 6px;
-      border: 1px solid #cbd5e1;
-      width: 66px;
-      box-sizing: border-box;
-    }
-
-    .mobile-score-input {
-      width: 25px;
-      height: 20px;
-      border: none;
-      background: transparent;
-      text-align: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-main);
-      outline: none;
-      -moz-appearance: textfield;
-      padding: 0;
-    }
-    .mobile-score-input.win {
-      color: #047857 !important;
-    }
-    .mobile-score-input.win {
-      color: #047857 !important;
-      background: #ecfdf5 !important;
-      border-radius: 4px;
-      font-weight: 900;
-    }
-    .mobile-score-input::-webkit-outer-spin-button,
-    .mobile-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
-
-    /* 👑 选手专属微型皇冠 (脱离排版流，绝对定位悬浮在名字右上角，零挤压对齐基准) */
+    /* 🏛️ 行业顶级：双核等宽物理字槽模型 (固定4字宽度，彻底根绝犬齿乱飞) */
     .fixture-team-names {
       position: relative;
       display: inline-flex;
       align-items: center;
+      white-space: nowrap;
     }
 
+    .player-slot {
+      display: inline-block;
+      width: 52px; /* 严格锁定 4 个中文字符的物理宽度 (12px * 4 + 间距) */
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.2;
+      vertical-align: middle;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+      letter-spacing: -0.2px;
+    }
+
+    /* 主队（左侧）：字槽靠右对齐，向中央聚拢 */
+    .fixture-team-left .player-slot {
+      text-align: right;
+    }
+
+    /* 客队（右侧）：字槽靠左对齐，向中央聚拢 */
+    .fixture-team-right .player-slot {
+      text-align: left;
+    }
+
+    .player-slot.win {
+      color: #047857 !important;
+      font-weight: 700 !important;
+    }
+
+    /* 👑 胜方微型王冠 (脱离排版流，绝对定位在整体字槽右上角，绝不推挤物理栅格) */
     .team-crown-sup {
       position: absolute;
       top: -7px;
@@ -727,6 +671,19 @@
       from { transform: scale(0.4); opacity: 0; }
       to { transform: scale(1); opacity: 1; }
     }
+
+    .fixture-center-axis {
+      flex-shrink: 0;
+      width: 26px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
 
     /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
     .clutch-tag {
@@ -2773,21 +2730,30 @@
     const hasFilter = (activeFilterPlayers.size > 0);
     document.body.classList.toggle('has-filter', hasFilter);
 
-    // 格式化队伍名称 (支持当前选中的选手姓名翡翠高亮)
+    // 格式化队伍名称 (双核等宽物理字槽模型：固定4字空间，上下绝对对齐)
     const formatTeamNames = (teamStr, isWin, highlightArr = []) => {
       const players = extractPlayersFromTeam(teamStr);
       const crownIcon = isWin ? `<span class="team-crown-sup" title="本场胜方">👑</span>` : '';
 
+      const renderSlot = (name) => {
+        const isSelf = highlightArr.includes(name);
+        const selfStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
+        return `<span class="player-slot ${isWin ? 'win' : ''}" style="${selfStyle}" title="${escapeAttr(name)}">${escapeHtml(name)}</span>`;
+      };
+
       if (players.length <= 1) {
-        const isSelf = highlightArr.includes(teamStr);
-        const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
-        return `<span class="fixture-team-names ${isWin ? 'win' : ''}" style="${nameStyle}">${escapeHtml(teamStr)}${crownIcon}</span>`;
+        return `<span class="fixture-team-names">${renderSlot(players[0] || teamStr)}${crownIcon}</span>`;
       }
-      return `<span class="fixture-team-names ${isWin ? 'win' : ''}">${players.map(p => {
-        const isSelf = highlightArr.includes(p);
-        const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
-        return `<span style="${nameStyle}">${escapeHtml(p)}</span>`;
-      }).join('<span class="fixture-sep-dot">·</span>')}${crownIcon}</span>`;
+
+      // 严格双字槽装配：[字槽1] + [分隔符·] + [字槽2] + [绝对定位皇冠]
+      return `
+        <span class="fixture-team-names">
+          ${renderSlot(players[0])}
+          <span class="fixture-sep-dot">·</span>
+          ${renderSlot(players[1])}
+          ${crownIcon}
+        </span>
+      `;
     };
 
     // 单场转播行生成器 (支持传入 input 同步双向录分)
