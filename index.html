@@ -2139,16 +2139,8 @@
           <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名，多位逗号隔开">
         </div>
         <div>
-          <label style="font-size:11px; font-weight:700;">双种子合体让分 (2对0)</label>
-          <input type="number" id="cfgHandicapDual" class="roster-input" value="14">
-        </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">单种子男双让分 (净多1人)</label>
-          <input type="number" id="cfgHandicapMen" class="roster-input" value="8">
-        </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">单种子混双让分 (净多1人)</label>
-          <input type="number" id="cfgHandicapMix" class="roster-input" value="10">
+          <label style="font-size:11px; font-weight:700;">双种子叠加封顶 (分值)</label>
+          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="防让爆，默认16">
         </div>
         <div>
           <label style="font-size:11px; font-weight:700;">男双 让 女双 (分值)</label>
@@ -3828,6 +3820,18 @@
 
     document.getElementById('cfgRewardCount').value = c.rewardCount !== undefined ? c.rewardCount : 3;
     document.getElementById('cfgPenaltyCount').value = c.penaltyCount !== undefined ? c.penaltyCount : 3;
+    
+    // 🛡️ 封顶数值回显与种子输入框安全回填
+    const elCap = document.getElementById('cfgHandicapMaxCap');
+    if (elCap) elCap.value = c.handicapMaxCap !== undefined ? c.handicapMaxCap : 16;
+    const elPlayer = document.getElementById('cfgHandicapPlayer');
+    if (elPlayer) elPlayer.value = c.handicapPlayer || '';
+
+    const elMvW = document.getElementById('cfgGenderMenVsWomen');
+    if (elMvW) elMvW.value = c.genderMenVsWomen !== undefined ? c.genderMenVsWomen : 0;
+    const elMixvW = document.getElementById('cfgGenderMixVsWomen');
+    if (elMixvW) elMixvW.value = c.genderMixVsWomen !== undefined ? c.genderMixVsWomen : 3;
+
     const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
@@ -3843,16 +3847,14 @@
 
   function saveRulesConfig() {
     const rawSeedStr = document.getElementById('cfgHandicapPlayer').value.trim();
-    const baseMenGap = parseInt(document.getElementById('cfgHandicapMen').value, 10) || 8;
-    const parsedWeightMap = parseHandicapWeightMap(rawSeedStr, baseMenGap);
+    const parsedWeightMap = parseHandicapWeightMap(rawSeedStr, 8);
+    const maxCapVal = Math.max(0, parseInt(document.getElementById('cfgHandicapMaxCap')?.value, 10) || 16);
 
     appState.rulesConfig = {
       pointsCap: document.getElementById('cfgPointsCap').value.trim() || '21分制（抢21）',
       handicapPlayer: rawSeedStr,
       handicapPlayers: parsedWeightMap,
-      handicapDual: parseInt(document.getElementById('cfgHandicapDual').value, 10) || 14,
-      handicapMen: baseMenGap,
-      handicapMix: parseInt(document.getElementById('cfgHandicapMix').value, 10) || 10,
+      handicapMaxCap: maxCapVal, // 🛡️ 严格固化让分动态封顶上限
       genderMixVsWomen: parseInt(document.getElementById('cfgGenderMixVsWomen').value, 10) || 3,
       genderMenVsWomen: parseInt(document.getElementById('cfgGenderMenVsWomen').value, 10) || 0,
       rewardCount: Math.max(0, parseInt(document.getElementById('cfgRewardCount').value, 10) || 0),
