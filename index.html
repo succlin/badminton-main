@@ -2119,8 +2119,8 @@
       <button class="modal-close" onclick="closeRulesModal()">×</button>
     </div>
     <div class="modal-body" style="gap: 12px; max-height: 75vh; overflow-y: auto;">
-      <!-- 1. 比赛规则与让分配置 -->
-      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">📌 比赛规则与让分配置</div>
+      <!-- 1. 比赛规则与让分标准 -->
+      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px;">📌 比赛规则与让分标准</div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <!-- 平铺 4 格赛制微晶胶囊 (隐藏旧 input，值严格保真) -->
         <input type="hidden" id="cfgPointsCap" value="21分制（抢21）">
@@ -2135,12 +2135,13 @@
         </div>
 
         <div style="grid-column: span 2;">
-          <label style="font-size:11px; font-weight:700;">种子选手负荷分 (例: 阿达:12, 阿尧:8)</label>
-          <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名，多位逗号隔开">
+          <label style="font-size:11px; font-weight:700;">特选选手让分数 (例: 阿达:12, 进杰:5)</label>
+          <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名与让分，多位逗号隔开">
         </div>
+
         <div style="grid-column: span 2;">
-          <label style="font-size:11px; font-weight:700;">双种子叠加封顶 (分值，防让爆)</label>
-          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="默认 16 分封顶">
+          <label style="font-size:11px; font-weight:700;">单队最高让分上限 (分值)</label>
+          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="默认最高让 16 分">
         </div>
       </div>
 
@@ -2155,13 +2156,13 @@
             <input type="number" id="cfgRewardCount" class="roster-input" value="3" min="0" max="10">
           </div>
           <div>
-            <label style="font-size:11px; font-weight:700;">赛后赞助名额</label>
+            <label style="font-size:11px; font-weight:700;">末尾买单名额</label>
             <input type="number" id="cfgPenaltyCount" class="roster-input" value="3" min="0" max="10">
           </div>
         </div>
 
         <div>
-          <label style="font-size:11px; font-weight:700; color:#334155;">奖惩标的 (选择后自动联动优胜与赞助契约)</label>
+          <label style="font-size:11px; font-weight:700; color:#334155;">奖惩标的 (选择后自动生成赛后文案)</label>
           <div class="segmented-pill-group" id="rewardPillGroup">
             <button type="button" class="segmented-pill-btn active" onclick="selectRewardPill('获赠次日美味奶茶！', '全额承包优胜者的次日奶茶！')">🧋 奶茶</button>
             <button type="button" class="segmented-pill-btn" onclick="selectRewardPill('获赠次日清爽饮料！', '全额承包优胜者的清爽饮料！')">🥤 饮料</button>
@@ -2171,8 +2172,8 @@
         </div>
       </div>
 
-      <!-- 3. 秩序册官方印戳设置 (A4右上角) -->
-      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-top:4px;">🏛️ 秩序册官方印戳设置 (A4右上角)</div>
+      <!-- 3. 秩序册印章设置 -->
+      <div style="font-weight:700; color:var(--primary-dark); font-size:13px; border-bottom:1px solid #e2e8f0; padding-bottom:4px; margin-top:4px;">🏛️ 秩序册印章设置</div>
       <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
         <div>
           <label style="font-size:11px; font-weight:700;">外环印文（上弧）</label>
