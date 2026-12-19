@@ -2138,17 +2138,9 @@
           <label style="font-size:11px; font-weight:700;">种子选手负荷分 (例: 阿达:12, 阿尧:8)</label>
           <input type="text" id="cfgHandicapPlayer" class="roster-input" placeholder="输入姓名，多位逗号隔开">
         </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">双种子叠加封顶 (分值)</label>
-          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="防让爆，默认16">
-        </div>
-        <div>
-          <label style="font-size:11px; font-weight:700;">男双 让 女双 (分值)</label>
-          <input type="number" id="cfgGenderMenVsWomen" class="roster-input" value="0">
-        </div>
         <div style="grid-column: span 2;">
-          <label style="font-size:11px; font-weight:700;">混双 让 女双 (分值)</label>
-          <input type="number" id="cfgGenderMixVsWomen" class="roster-input" value="3">
+          <label style="font-size:11px; font-weight:700;">双种子叠加封顶 (分值，防让爆)</label>
+          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="默认 16 分封顶">
         </div>
       </div>
 
@@ -3120,10 +3112,11 @@
 
     const bEl = document.getElementById('ruleBuffDesc');
     if (bEl) {
+      const maxCap = c.handicapMaxCap !== undefined ? c.handicapMaxCap : 16;
       bEl.innerHTML = `
-        • <strong>赛制基准</strong>：采用 <strong>${escapeHtml(c.pointsCap || '15分制（抢15）')}</strong>。<br>
-        • <strong>让分标准</strong>：男双让女双 ${c.genderMenVsWomen || 0} 分，混双让女双 ${c.genderMixVsWomen || 0} 分。<br>
-        • <strong>特邀种子</strong>：${handicapDetailsStr}（以差额净让分为准，开局直接给分）。
+        • <strong>赛制基准</strong>：采用 <strong>${escapeHtml(c.pointsCap || '21分制（抢21）')}</strong>。<br>
+        • <strong>特邀种子</strong>：${handicapDetailsStr}。<br>
+        • <strong>让分规则</strong>：双方队伍差额净让分开局直接给分；双种子合体叠加最高 <strong>${maxCap} 分封顶</strong>。
       `;
     }
 
@@ -3827,11 +3820,6 @@
     const elPlayer = document.getElementById('cfgHandicapPlayer');
     if (elPlayer) elPlayer.value = c.handicapPlayer || '';
 
-    const elMvW = document.getElementById('cfgGenderMenVsWomen');
-    if (elMvW) elMvW.value = c.genderMenVsWomen !== undefined ? c.genderMenVsWomen : 0;
-    const elMixvW = document.getElementById('cfgGenderMixVsWomen');
-    if (elMixvW) elMixvW.value = c.genderMixVsWomen !== undefined ? c.genderMixVsWomen : 3;
-
     const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
@@ -3855,8 +3843,6 @@
       handicapPlayer: rawSeedStr,
       handicapPlayers: parsedWeightMap,
       handicapMaxCap: maxCapVal, // 🛡️ 严格固化让分动态封顶上限
-      genderMixVsWomen: parseInt(document.getElementById('cfgGenderMixVsWomen').value, 10) || 3,
-      genderMenVsWomen: parseInt(document.getElementById('cfgGenderMenVsWomen').value, 10) || 0,
       rewardCount: Math.max(0, parseInt(document.getElementById('cfgRewardCount').value, 10) || 0),
       rewardText: document.getElementById('cfgRewardText').value.trim() || '获赠次日美味奶茶！',
       penaltyCount: Math.max(0, parseInt(document.getElementById('cfgPenaltyCount').value, 10) || 0),
