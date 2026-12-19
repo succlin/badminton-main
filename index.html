@@ -617,59 +617,16 @@
       font-size: 8px;
     }
 
-    /* 🏛️ 行业顶级：双核等宽物理字槽模型 (固定4字宽度，彻底根绝犬齿乱飞) */
     .fixture-team-names {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      white-space: nowrap;
-    }
-
-    .player-slot {
-      display: inline-block;
-      width: 52px; /* 严格锁定 4 个中文字符的物理宽度 (12px * 4 + 间距) */
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      line-height: 1.2;
-      vertical-align: middle;
       font-size: 12px;
       font-weight: 600;
       color: #1e293b;
-      letter-spacing: -0.2px;
+      white-space: nowrap;
+      letter-spacing: -0.1px;
     }
-
-    /* 主队（左侧）：字槽靠右对齐，向中央聚拢 */
-    .fixture-team-left .player-slot {
-      text-align: right;
-    }
-
-    /* 客队（右侧）：字槽靠左对齐，向中央聚拢 */
-    .fixture-team-right .player-slot {
-      text-align: left;
-    }
-
-    .player-slot.win {
+    .fixture-team-names.win {
       color: #047857 !important;
       font-weight: 700 !important;
-    }
-
-    /* 👑 胜方微型王冠 (脱离排版流，绝对定位在整体字槽右上角，绝不推挤物理栅格) */
-    .team-crown-sup {
-      position: absolute;
-      top: -7px;
-      right: -13px;
-      font-size: 10px;
-      line-height: 1;
-      pointer-events: none;
-      filter: drop-shadow(0 1px 2px rgba(245, 158, 11, 0.45));
-      animation: crownPopIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      z-index: 2;
-    }
-
-    @keyframes crownPopIn {
-      from { transform: scale(0.4); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
     }
 
     .fixture-center-axis {
@@ -2730,30 +2687,19 @@
     const hasFilter = (activeFilterPlayers.size > 0);
     document.body.classList.toggle('has-filter', hasFilter);
 
-    // 格式化队伍名称 (双核等宽物理字槽模型：固定4字空间，上下绝对对齐)
+    // 格式化队伍名称 (纯净转播级流式排版，胜方文字与比分同步高亮翡翠绿)
     const formatTeamNames = (teamStr, isWin, highlightArr = []) => {
       const players = extractPlayersFromTeam(teamStr);
-      const crownIcon = isWin ? `<span class="team-crown-sup" title="本场胜方">👑</span>` : '';
-
-      const renderSlot = (name) => {
-        const isSelf = highlightArr.includes(name);
-        const selfStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
-        return `<span class="player-slot ${isWin ? 'win' : ''}" style="${selfStyle}" title="${escapeAttr(name)}">${escapeHtml(name)}</span>`;
-      };
-
       if (players.length <= 1) {
-        return `<span class="fixture-team-names">${renderSlot(players[0] || teamStr)}${crownIcon}</span>`;
+        const isSelf = highlightArr.includes(teamStr);
+        const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
+        return `<span class="fixture-team-names ${isWin ? 'win' : ''}" style="${nameStyle}">${escapeHtml(teamStr)}</span>`;
       }
-
-      // 严格双字槽装配：[字槽1] + [分隔符·] + [字槽2] + [绝对定位皇冠]
-      return `
-        <span class="fixture-team-names">
-          ${renderSlot(players[0])}
-          <span class="fixture-sep-dot">·</span>
-          ${renderSlot(players[1])}
-          ${crownIcon}
-        </span>
-      `;
+      return `<span class="fixture-team-names ${isWin ? 'win' : ''}">${players.map(p => {
+        const isSelf = highlightArr.includes(p);
+        const nameStyle = isSelf ? 'color:#047857; font-weight:800;' : '';
+        return `<span style="${nameStyle}">${escapeHtml(p)}</span>`;
+      }).join('<span class="fixture-sep-dot">·</span>')}</span>`;
     };
 
     // 单场转播行生成器 (支持传入 input 同步双向录分)
