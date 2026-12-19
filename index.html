@@ -720,6 +720,35 @@
     .mobile-score-input::-webkit-outer-spin-button,
     .mobile-score-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .mobile-score-colon { font-weight: 900; color: #94a3b8; font-size: 11px; }
+	/* ⚡ 行业顶级：中央对抗轴 VS (轻盈低饱和动感斜体，专业体育转播范) */
+    .fixture-vs-tag {
+      font-size: 10.5px !important;
+      font-style: italic !important;
+      font-weight: 800 !important;
+      color: #94a3b8 !important;
+      line-height: 1 !important;
+      letter-spacing: -0.5px;
+      user-select: none;
+      display: inline-block;
+      transform: scale(0.95);
+    }
+
+    /* 🏷️ 中央微晶让分角标 (居中错落悬浮在 VS 正下方) */
+    .fixture-handicap-tag {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      border: 1px solid #fde68a;
+      padding: 0px 3px;
+      border-radius: 3px;
+      white-space: nowrap;
+      z-index: 2;
+    }
 
     /* 🎯 险胜/鏖战微晶外挂角标 (脱离排版流，绝对定位在比分框右上侧，零挤压骨架) */
     .clutch-tag {
