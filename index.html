@@ -3512,13 +3512,45 @@
     alert(`🎉 智能排阵成功！共 ${appState.schedule.length} 轮！`);
   }
 
+  // 🟢 替换为以下新代码：
   function generateScientificSchedule(names, preset, customMatches = []) {
     const N = names.length;
     const courtCount = preset.court || 1;
     const totalMatches = preset.totalMatches || (courtCount * (preset.rounds || N));
 
+    // 辅助：获取对阵中所有选手名称数组
+    const getMatchPlayers = (m) => {
+      if (!m) return [];
+      return [...extractPlayersFromTeam(m.t1), ...extractPlayersFromTeam(m.t2)];
+    };
+
+    // 辅助：检查赛程中是否存在连续出战超过 2 场的违规
+    const countConsecutiveViolations = (schedList) => {
+      let violations = 0;
+      const history = {};
+      names.forEach(n => { history[n] = 0; });
+
+      schedList.forEach(rnd => {
+        const active = new Set([...getMatchPlayers(rnd.m1), ...getMatchPlayers(rnd.m2)]);
+        names.forEach(n => {
+          if (active.has(n)) {
+            history[n]++;
+            if (history[n] > 2) violations++;
+          } else {
+            history[n] = 0;
+          }
+        });
+      });
+      return violations;
+    };
+
+    // ==========================================
+    // 方案 A：7人 14 局羽时代正交重排与时间轴退火
+    // ==========================================
     if (N === 7 && preset.isYushidai) {
       let finalNames = [...names];
+      
+      // 1. 若有第一组焦点对决，通过名字重映射精准锚定第 1 轮
       if (customMatches.length > 0) {
         const m = customMatches[0];
         const assigned = new Map([[m.a1, 0], [m.a2, 1], [m.b1, 2], [m.b2, 4]]);
@@ -3529,36 +3561,148 @@
         names.forEach(n => { if (!assigned.has(n)) perm[rem.shift()] = n; });
         finalNames = perm;
       }
-      let gNum = 1;
-      const schedule = YUSHIDAI_7P_14R.map((rObj, rIdx) => {
+
+      // 生成原始 14 局候选池
+      let rawRounds = YUSHIDAI_7P_14R.map((rObj, rIdx) => {
         const t1 = `${finalNames[rObj.t1[0]]} / ${finalNames[rObj.t1[1]]}`;
         const t2 = `${finalNames[rObj.t2[0]]} / ${finalNames[rObj.t2[1]]}`;
-        const active = new Set([...rObj.t1, ...rObj.t2]);
-        const rest = finalNames.filter((_, i) => !active.has(i));
+        const activeSet = new Set([...rObj.t1, ...rObj.t2]);
+        const restNames = finalNames.filter((_, i) => !activeSet.has(i));
         return {
-          round: rIdx + 1,
-          m1: { num: gNum++, t1, t2, s1: '', s2: '' },
+          originalIndex: rIdx,
+          m1: { num: 0, t1, t2, s1: '', s2: '' },
           m2: null,
-          rest: rest.join('、'),
+          rest: restNames.join('、'),
           conflicts: []
         };
       });
-      return { courtCount: 1, schedule };
+
+      // 2. 若存在多组焦点对决，在候选池中锁定对应对局
+      const pinnedRoundIndices = [];
+      customMatches.forEach((cm, cIdx) => {
+        const cmSetA = new Set([cm.a1, cm.a2]);
+        const cmSetB = new Set([cm.b1, cm.b2]);
+        const hitIdx = rawRounds.findIndex(r => {
+          const t1Set = new Set(extractPlayersFromTeam(r.m1.t1));
+          const t2Set = new Set(extractPlayersFromTeam(r.m1.t2));
+          const matchNormal = (t1Set.has(cm.a1) && t1Set.has(cm.a2) && t2Set.has(cm.b1) && t2Set.has(cm.b2));
+          const matchInvert = (t1Set.has(cm.b1) && t1Set.has(cm.b2) && t2Set.has(cm.a1) && t2Set.has(cm.a2));
+          return matchNormal || matchInvert;
+        });
+        if (hitIdx !== -1 && !pinnedRoundIndices.includes(hitIdx)) {
+          pinnedRoundIndices.push(hitIdx);
+        }
+      });
+
+      // 3. 轮次序列重构：贪心插入 + 连击冷冻拦截
+      let arranged = [];
+      let remaining = [...rawRounds];
+      const consecCount = {};
+      finalNames.forEach(n => { consecCount[n] = 0; });
+
+      // 如果有锁定的对决，首先放入第 1 场对决
+      if (pinnedRoundIndices.length > 0) {
+        const firstPinned = rawRounds[pinnedRoundIndices[0]];
+        arranged.push(firstPinned);
+        remaining = remaining.filter(r => r !== firstPinned);
+        getMatchPlayers(firstPinned.m1).forEach(p => { consecCount[p] = 1; });
+      }
+
+      // 依次挑选下一轮，严格规避“连续出战 > 2”
+      while (remaining.length > 0) {
+        let bestIdx = -1;
+        let minPenalty = 999999;
+
+        for (let i = 0; i < remaining.length; i++) {
+          const cand = remaining[i];
+          const candPlayers = getMatchPlayers(cand.m1);
+          let penalty = 0;
+
+          // 核心硬约束：严禁任何人连打超过 2 场（若会导致连打 3 场，施加巨额惩罚）
+          const wouldViolate = candPlayers.some(p => (consecCount[p] || 0) >= 2);
+          if (wouldViolate) penalty += 10000;
+
+          // 平衡约束：优先让上一轮轮空的选手上场，连打 1 场的适当降权
+          candPlayers.forEach(p => {
+            if ((consecCount[p] || 0) === 1) penalty += 15;
+          });
+
+          // 焦点对决打散约束：若是后续的焦点局，必须与前一场焦点局保持至少 2 轮间隔
+          if (pinnedRoundIndices.includes(cand.originalIndex)) {
+            const distFromLastPinned = arranged.length;
+            if (distFromLastPinned < 3) penalty += 5000;
+          }
+
+          if (penalty < minPenalty) {
+            minPenalty = penalty;
+            bestIdx = i;
+          }
+        }
+
+        if (bestIdx === -1) bestIdx = 0;
+        const chosen = remaining.splice(bestIdx, 1)[0];
+        const activeNames = new Set(getMatchPlayers(chosen.m1));
+        
+        // 更新连击计数
+        finalNames.forEach(n => {
+          if (activeNames.has(n)) consecCount[n] = (consecCount[n] || 0) + 1;
+          else consecCount[n] = 0;
+        });
+
+        arranged.push(chosen);
+      }
+
+      // 4. 退火局部置换：若偶现连打超标，通过微调对换彻底消除
+      for (let step = 0; step < 50; step++) {
+        if (countConsecutiveViolations(arranged) === 0) break;
+        for (let i = 1; i < arranged.length - 1; i++) {
+          for (let j = i + 1; j < arranged.length; j++) {
+            // 不得移动第一场锚定的焦点对决
+            if (i === 0 && pinnedRoundIndices.length > 0) continue;
+            const currentViolations = countConsecutiveViolations(arranged);
+            // 尝试交换两轮
+            const temp = arranged[i];
+            arranged[i] = arranged[j];
+            arranged[j] = temp;
+            const newViolations = countConsecutiveViolations(arranged);
+            if (newViolations < currentViolations) {
+              break; // 交换有效，接受改动
+            } else {
+              // 交换无收益，还原
+              arranged[j] = arranged[i];
+              arranged[i] = temp;
+            }
+          }
+        }
+      }
+
+      // 重编场次序号与轮次
+      let gNum = 1;
+      arranged.forEach((r, idx) => {
+        r.round = idx + 1;
+        r.m1.num = gNum++;
+      });
+
+      return { courtCount: 1, schedule: arranged };
     }
 
+    // ==========================================
+    // 方案 B：8~12 人通用排阵（带连击熔断与焦点分散）
+    // ==========================================
     const totalRounds = (courtCount === 1) ? totalMatches : Math.ceil(totalMatches / 2);
     const played = Array(N).fill(0);
+    const consecutive = Array(N).fill(0);
     const partner = Array.from({ length: N }, () => Array(N).fill(0));
     const opponent = Array.from({ length: N }, () => Array(N).fill(0));
     const schedule = [];
     let gNum = 1;
     let remMatches = totalMatches;
 
-    const pending = customMatches.map(m => ({
+    const pendingMatches = customMatches.map(m => ({
       a1: names.indexOf(m.a1), a2: names.indexOf(m.a2), b1: names.indexOf(m.b1), b2: names.indexOf(m.b2), raw: m
     })).filter(m => m.a1 !== -1 && m.a2 !== -1 && m.b1 !== -1 && m.b2 !== -1);
 
-    const record = (a, b, c, d) => {
+    const recordMatch = (a, b, c, d) => {
       partner[a][b]++; partner[b][a]++; partner[c][d]++; partner[d][c]++;
       [a, b].forEach(p => [c, d].forEach(o => { opponent[p][o]++; opponent[o][p]++; }));
       played[a]++; played[b]++; played[c]++; played[d]++;
@@ -3569,27 +3713,67 @@
       let m1 = null, m2 = null;
       let roundAct = [];
 
-      if (pending.length > 0) {
-        const anc = pending.shift();
-        record(anc.a1, anc.a2, anc.b1, anc.b2);
+      // 优先判定是否插入焦点对决：必须满足其中所有人员当前连击 < 2
+      let canInsertPending = false;
+      let pendingIdx = -1;
+
+      for (let pIdx = 0; pIdx < pendingMatches.length; pIdx++) {
+        const pm = pendingMatches[pIdx];
+        const pArr = [pm.a1, pm.a2, pm.b1, pm.b2];
+        const hasExhausted = pArr.some(idx => consecutive[idx] >= 2);
+        if (!hasExhausted) {
+          canInsertPending = true;
+          pendingIdx = pIdx;
+          break;
+        }
+      }
+
+      if (canInsertPending && pendingIdx !== -1) {
+        const anc = pendingMatches.splice(pendingIdx, 1)[0];
+        recordMatch(anc.a1, anc.a2, anc.b1, anc.b2);
         roundAct.push(anc.a1, anc.a2, anc.b1, anc.b2);
         m1 = { num: gNum++, t1: `${anc.raw.a1} / ${anc.raw.a2}`, t2: `${anc.raw.b1} / ${anc.raw.b2}`, s1: '', s2: '' };
+
         if (matchInRound === 2) {
-          const c2Pool = Array.from({ length: N }, (_, i) => i).filter(i => !roundAct.includes(i)).sort((x, y) => played[x] - played[y]).slice(0, 4);
-          record(c2Pool[0], c2Pool[1], c2Pool[2], c2Pool[3]);
+          // 为 2 号场挑选候选人：严格剔除 roundAct 人员，且连续出战 >= 2 的强制轮空
+          const c2Pool = Array.from({ length: N }, (_, i) => i)
+            .filter(i => !roundAct.includes(i))
+            .sort((x, y) => {
+              const xBan = consecutive[x] >= 2 ? 1000 : 0;
+              const yBan = consecutive[y] >= 2 ? 1000 : 0;
+              return (xBan + played[x] * 10 + consecutive[x]) - (yBan + played[y] * 10 + consecutive[y]);
+            })
+            .slice(0, 4);
+
+          recordMatch(c2Pool[0], c2Pool[1], c2Pool[2], c2Pool[3]);
           roundAct.push(...c2Pool);
           m2 = { num: gNum++, t1: `${names[c2Pool[0]]} / ${names[c2Pool[1]]}`, t2: `${names[c2Pool[2]]} / ${names[c2Pool[3]]}`, s1: '', s2: '' };
         }
       } else {
-        const pool = Array.from({ length: N }, (_, i) => i).sort((x, y) => played[x] - played[y]);
+        // 常规均等贪心排阵（引入连打熔断硬权重）
+        const pool = Array.from({ length: N }, (_, i) => i).sort((x, y) => {
+          const xHardLock = consecutive[x] >= 2 ? 10000 : 0;
+          const yHardLock = consecutive[y] >= 2 ? 10000 : 0;
+          const xCost = xHardLock + played[x] * 100 + consecutive[x] * 20;
+          const yCost = yHardLock + played[y] * 100 + consecutive[y] * 20;
+          return xCost - yCost;
+        });
+
         const act = pool.slice(0, matchInRound * 4);
         roundAct.push(...act);
-        record(act[0], act[1], act[2], act[3]);
+        recordMatch(act[0], act[1], act[2], act[3]);
         m1 = { num: gNum++, t1: `${names[act[0]]} / ${names[act[1]]}`, t2: `${names[act[2]]} / ${names[act[3]]}`, s1: '', s2: '' };
+
         if (matchInRound === 2) {
-          record(act[4], act[5], act[6], act[7]);
+          recordMatch(act[4], act[5], act[6], act[7]);
           m2 = { num: gNum++, t1: `${names[act[4]]} / ${names[act[5]]}`, t2: `${names[act[6]]} / ${names[act[7]]}`, s1: '', s2: '' };
         }
+      }
+
+      // 更新连续出场计数：出场者+1，轮空者归零
+      for (let i = 0; i < N; i++) {
+        if (roundAct.includes(i)) consecutive[i]++;
+        else consecutive[i] = 0;
       }
 
       const restNames = names.filter((_, i) => !roundAct.includes(i));
