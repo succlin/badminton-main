@@ -3016,37 +3016,79 @@
       const hMap = rules.handicapPlayers || parseHandicapWeightMap(rules.handicapPlayer, rules.handicapMen || 8);
       const maxCap = Number(rules.handicapMaxCap) || 16;
 
-      // 🏸 队伍负重精算：特选个人分 + 普通男基础底噪(4分) - 女选手(0分)
+      // 🏸 业务铁律精算：特选个人让分不被普通男抵消；无特选时按性别底噪让分；全域 16 分封顶
       const femaleList = parseRosterList(rules.femalePlayers || '芳舒, 晓欣, 刘艳').map(s => s.toLowerCase());
-      const maleBase = Number(rules.maleBaseHandicap) !== undefined ? Number(rules.maleBaseHandicap) : 4;
 
-      const calcPlayerLoad = (pName) => {
+      // 辅助：获取特选种子个人的让分值（非特选返回 0）
+      const getSeedScore = (pName) => {
         const pLow = pName.toLowerCase();
-        // 1. 女选手一律 0 分
-        if (femaleList.includes(pLow)) return 0;
-        // 2. 特选种子男选手按特选分（如阿达12，明义5）
         const matchedKey = Object.keys(hMap).find(k => k.toLowerCase() === pLow);
-        if (matchedKey && hMap[matchedKey] !== undefined) return Number(hMap[matchedKey]);
-        // 3. 普通男选手按基础底噪分（4分）
-        return maleBase;
+        return (matchedKey && hMap[matchedKey] !== undefined) ? Number(hMap[matchedKey]) : 0;
       };
 
-      let rawLoad1 = 0, rawLoad2 = 0;
-      t1Players.forEach(p => { rawLoad1 += calcPlayerLoad(p); });
-      t2Players.forEach(p => { rawLoad2 += calcPlayerLoad(p); });
+      // 辅助：判定选手是否为女性
+      const isFemale = (pName) => femaleList.includes(pName.toLowerCase());
 
-      // 单队叠加最高受封顶熔断保护（默认16分）
-      const load1 = Math.min(rawLoad1, maxCap);
-      const load2 = Math.min(rawLoad2, maxCap);
+      // 统计双方特选总分
+      const seedSum1 = t1Players.reduce((sum, p) => sum + getSeedScore(p), 0);
+      const seedSum2 = t2Players.reduce((sum, p) => sum + getSeedScore(p), 0);
+
+      // 统计双方女性人数 (0=男双, 1=混双, 2=女双)
+      const femaleCount1 = t1Players.filter(isFemale).length;
+      const femaleCount2 = t2Players.filter(isFemale).length;
+
+      let diff = 0;
+      let leftGivesRight = true;
+      let isCapped = false;
+
+      if (seedSum1 > 0 || seedSum2 > 0) {
+        // ==========================================
+        // 模式 1：特选种子登场（特选个人分绝对让分，普通男不抵消）
+        // ==========================================
+        if (seedSum1 > 0 && seedSum2 > 0) {
+          // 特选对决：双方特选分差额对冲
+          diff = Math.abs(seedSum1 - seedSum2);
+          leftGivesRight = (seedSum1 >= seedSum2);
+        } else {
+          // 单方特选：全额硬让，普通男不抵消
+          leftGivesRight = (seedSum1 > 0);
+          let baseSeed = leftGivesRight ? seedSum1 : seedSum2;
+          const advFemales = leftGivesRight ? femaleCount1 : femaleCount2;
+          const oppFemales = leftGivesRight ? femaleCount2 : femaleCount1;
+
+          // 若特选方为男双(0女)，对手为女双(2女)，叠加性别优势
+          if (advFemales === 0 && oppFemales === 2) {
+            baseSeed += (Number(rules.maleBaseHandicap) || 4);
+          }
+
+          diff = baseSeed;
+        }
+      } else {
+        // ==========================================
+        // 模式 2：纯普通选手登场（按性别阵型底噪让分）
+        // ==========================================
+        // 男双(0女) vs 女双(2女) ➔ 让 8 分
+        // 混双(1女) vs 女双(2女) ➔ 让 4 分
+        // 男双(0女) vs 混双(1女) ➔ 让 4 分
+        const genderLoad1 = (2 - femaleCount1) * (Number(rules.maleBaseHandicap) || 4);
+        const genderLoad2 = (2 - femaleCount2) * (Number(rules.maleBaseHandicap) || 4);
+
+        if (genderLoad1 !== genderLoad2) {
+          diff = Math.abs(genderLoad1 - genderLoad2);
+          leftGivesRight = (genderLoad1 > genderLoad2);
+        }
+      }
+
+      // 执行全域封顶熔断
+      if (diff >= maxCap) {
+        diff = maxCap;
+        isCapped = true;
+      }
 
       let handicapBadgeHtml = '';
-      if (load1 !== load2 && !hasScore) {
-        let diff = Math.abs(load1 - load2);
-        const isCapped = (rawLoad1 > maxCap || rawLoad2 > maxCap || diff >= maxCap);
-        if (diff > maxCap) diff = maxCap;
-
+      if (diff > 0 && !hasScore) {
         const capNotice = isCapped ? '(封顶)' : '';
-        handicapBadgeHtml = load1 > load2 
+        handicapBadgeHtml = leftGivesRight 
           ? `<span class="fixture-handicap-tag">左让${diff}分${capNotice}</span>` 
           : `<span class="fixture-handicap-tag">右让${diff}分${capNotice}</span>`;
       }
