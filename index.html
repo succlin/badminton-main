@@ -4910,14 +4910,60 @@ ${list.trim()}`;
 
           const t1Players = extractPlayersFromTeam(match.t1);
           const t2Players = extractPlayersFromTeam(match.t2);
-          const getW = (p) => weightMap[Object.keys(weightMap).find(k => k.toLowerCase() === p.toLowerCase())] || 0;
-          const w1 = t1Players.reduce((s, p) => s + getW(p), 0);
-          const w2 = t2Players.reduce((s, p) => s + getW(p), 0);
-          const netGap = Math.abs(w1 - w2);
+          // 🏸 同步最新执裁规则：特选不被常规男冲抵 + 性别底噪 + 16分封顶
+          const rules = appState?.rulesConfig || {};
+          const femaleList = parseRosterList(rules.femalePlayers || '芳舒, 晓欣, 刘艳').map(s => s.toLowerCase());
+          const maxCap = Number(rules.handicapMaxCap) || 16;
+          const maleBase = Number(rules.maleBaseHandicap) !== undefined ? Number(rules.maleBaseHandicap) : 4;
+
+          const getSeed = (p) => {
+            const pLow = p.toLowerCase();
+            const mk = Object.keys(weightMap).find(k => k.toLowerCase() === pLow);
+            return (mk && weightMap[mk] !== undefined) ? Number(weightMap[mk]) : 0;
+          };
+          const isFem = (p) => femaleList.includes(p.toLowerCase());
+
+          const sSum1 = t1Players.reduce((sum, p) => sum + getSeed(p), 0);
+          const sSum2 = t2Players.reduce((sum, p) => sum + getSeed(p), 0);
+          const femCount1 = t1Players.filter(isFem).length;
+          const femCount2 = t2Players.filter(isFem).length;
+
+          let diff = 0;
+          let leftGives = true;
+          let isCapped = false;
+
+          if (sSum1 > 0 || sSum2 > 0) {
+            if (sSum1 > 0 && sSum2 > 0) {
+              diff = Math.abs(sSum1 - sSum2);
+              leftGives = (sSum1 >= sSum2);
+            } else {
+              leftGives = (sSum1 > 0);
+              let baseSeed = leftGives ? sSum1 : sSum2;
+              const advFems = leftGives ? femCount1 : femCount2;
+              const oppFems = leftGives ? femCount2 : femCount1;
+              if (advFems === 0 && oppFems === 2) baseSeed += maleBase;
+              diff = baseSeed;
+            }
+          } else {
+            const g1 = (2 - femCount1) * maleBase;
+            const g2 = (2 - femCount2) * maleBase;
+            if (g1 !== g2) {
+              diff = Math.abs(g1 - g2);
+              leftGives = (g1 > g2);
+            }
+          }
+
+          if (diff >= maxCap) {
+            diff = maxCap;
+            isCapped = true;
+          }
+
           let handicapTip = '';
-          if (w1 > 0 || w2 > 0) {
-            if (w1 === w2) handicapTip = '双方种子抵消 · 0:0 平开';
-            else handicapTip = w1 > w2 ? `左队让 ${netGap} 分 · 对面 ${netGap}:0 开局` : `右队让 ${netGap} 分 · 对面 ${netGap}:0 开局`;
+          if (diff > 0) {
+            const capStr = isCapped ? ' (封顶)' : '';
+            handicapTip = leftGives 
+              ? `左队让 ${diff} 分${capStr} · 对面 ${diff}:0 开局` 
+              : `右队让 ${diff} 分${capStr} · 对面 ${diff}:0 开局`;
           }
 
           const rowMidY = boxTop + boxH * 0.50;
@@ -5025,12 +5071,12 @@ ${list.trim()}`;
         ctx.font = 'bold 13.5px ' + fontStack; ctx.fillStyle = '#b45309';
         ctx.fillText('📌 现场执裁与让分规范：', boxX + 14, boxY + 22);
         ctx.font = 'bold 13px ' + fontStack; ctx.fillStyle = '#1e293b';
-        ctx.fillText(`👑 特选种子：${appState.rulesConfig?.handicapPlayer || '种子选手'}`, boxX + 180, boxY + 22);
+        ctx.fillText(`👑 特选种子：${appState.rulesConfig?.handicapPlayer || '常规选手'} (独立核算)`, boxX + 180, boxY + 22);
         ctx.fillStyle = '#059669';
-        ctx.fillText(`⚡ 赛制基准：${pointsCap}`, boxX + 520, boxY + 22);
+        ctx.fillText(`⚡ 赛制基准：${pointsCap}`, boxX + 560, boxY + 22);
         ctx.font = '12px ' + fontStack; ctx.fillStyle = '#334155';
-        ctx.fillText(`🏸 让分细则：双方队伍种子专属分相加，差额大的一方让分，对方开局领先净差分值；负重相同 0:0 平开。`, boxX + 14, boxY + 47);
-        ctx.restore();
+        const maxCapNum = appState.rulesConfig?.handicapMaxCap || 16;
+        ctx.fillText(`🏸 让分细则：常规男双让女双 8分、常规混双让女双 4分；特选种子全额独立让分；单队最高 ${maxCapNum} 分封顶。`, boxX + 14, boxY + 47);
 
         ctx.fillStyle = '#334155'; ctx.font = 'bold 12px ' + fontStack; ctx.textAlign = 'left';
         ctx.fillText('📋 执裁记分员：_______________    赛务组核验：_______________', 40, height - 44);
