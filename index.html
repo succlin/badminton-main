@@ -3693,6 +3693,116 @@
     }
 
     // ==========================================
+    // 方案 A-6：6 人 15 局羽时代正交轮空大满贯（全员打10休5硬锁）
+    // ==========================================
+    if (N === 6 && courtCount === 1 && totalMatches === 15) {
+      // 15组互不相同的2人轮空序列（每人恰好轮空5次，打满10场，完美打2休1）
+      const BASE_15_BYES = [
+        [4, 5], [1, 2], [0, 3], [2, 4], [3, 5],
+        [0, 1], [2, 5], [1, 4], [0, 2], [3, 4],
+        [1, 5], [0, 4], [2, 3], [1, 3], [0, 5]
+      ];
+
+      let byeSchedule = BASE_15_BYES;
+
+      // 若指定了第1场焦点对决，将首轮轮空锁定为未参赛的两人
+      if (customMatches.length > 0) {
+        const cm = customMatches[0];
+        const matchPlayers = [cm.a1, cm.a2, cm.b1, cm.b2];
+        const restIndices = [0, 1, 2, 3, 4, 5].filter(i => !matchPlayers.includes(names[i]));
+        if (restIndices.length === 2) {
+          const hitIdx = BASE_15_BYES.findIndex(b => 
+            (b[0] === restIndices[0] && b[1] === restIndices[1]) || 
+            (b[0] === restIndices[1] && b[1] === restIndices[0])
+          );
+          if (hitIdx !== -1) {
+            // 将匹配到的轮空排在第1轮，其余顺延
+            byeSchedule = [
+              BASE_15_BYES[hitIdx],
+              ...BASE_15_BYES.slice(0, hitIdx),
+              ...BASE_15_BYES.slice(hitIdx + 1)
+            ];
+          }
+        }
+      }
+
+      const pCount = Array(6).fill(0);
+      const partnerM = Array.from({ length: 6 }, () => Array(6).fill(0));
+      const oppM = Array.from({ length: 6 }, () => Array(6).fill(0));
+      const sigSet = new Set();
+      const sched = [];
+
+      const getSig = (a, b, c, d) => {
+        const p1 = a < b ? `${a}_${b}` : `${b}_${a}`;
+        const p2 = c < d ? `${c}_${d}` : `${d}_${c}`;
+        return p1 < p2 ? `${p1}__VS__${p2}` : `${p2}__VS__${p1}`;
+      };
+
+      byeSchedule.forEach((byes, roundIdx) => {
+        const active = [0, 1, 2, 3, 4, 5].filter(i => !byes.includes(i));
+        let chosenScheme = null;
+
+        // 首轮若为指定的焦点对决，直接锚定
+        if (roundIdx === 0 && customMatches.length > 0) {
+          const cm = customMatches[0];
+          const a1 = names.indexOf(cm.a1), a2 = names.indexOf(cm.a2);
+          const b1 = names.indexOf(cm.b1), b2 = names.indexOf(cm.b2);
+          if ([a1, a2, b1, b2].every(idx => active.includes(idx))) {
+            chosenScheme = { t1: [a1, a2], t2: [b1, b2] };
+          }
+        }
+
+        // 常规选择：裂变评估历史重复度最低的新鲜对决
+        if (!chosenScheme) {
+          const schemes = [
+            { t1: [active[0], active[1]], t2: [active[2], active[3]] },
+            { t1: [active[0], active[2]], t2: [active[1], active[3]] },
+            { t1: [active[0], active[3]], t2: [active[1], active[2]] }
+          ];
+
+          let minCost = 9999999;
+          schemes.forEach(sc => {
+            const [a, b] = sc.t1;
+            const [c, d] = sc.t2;
+            const sig = getSig(a, b, c, d);
+            const dupCost = sigSet.has(sig) ? 1000000 : 0;
+            const pCost = (partnerM[a][b] + partnerM[c][d]) * 100;
+            const oCost = (oppM[a][c] + oppM[a][d] + oppM[b][c] + oppM[b][d]) * 20;
+            const total = dupCost + pCost + oCost;
+            if (total < minCost) {
+              minCost = total;
+              chosenScheme = sc;
+            }
+          });
+        }
+
+        const [a, b] = chosenScheme.t1;
+        const [c, d] = chosenScheme.t2;
+
+        partnerM[a][b]++; partnerM[b][a]++; partnerM[c][d]++; partnerM[d][c]++;
+        [a, b].forEach(p => [c, d].forEach(o => { oppM[p][o]++; oppM[o][p]++; }));
+        [a, b, c, d].forEach(idx => pCount[idx]++);
+        sigSet.add(getSig(a, b, c, d));
+
+        sched.push({
+          round: roundIdx + 1,
+          m1: {
+            num: roundIdx + 1,
+            t1: `${names[a]} / ${names[b]}`,
+            t2: `${names[c]} / ${names[d]}`,
+            s1: '',
+            s2: ''
+          },
+          m2: null,
+          rest: byes.map(i => names[i]).join('、'),
+          conflicts: []
+        });
+      });
+
+      return { courtCount: 1, schedule: sched };
+    }
+
+    // ==========================================
     // 方案 B：8~12 人通用排阵（带连击熔断与焦点分散）
     // ==========================================
     const totalRounds = (courtCount === 1) ? totalMatches : Math.ceil(totalMatches / 2);
