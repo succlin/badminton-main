@@ -3714,12 +3714,38 @@
       played[a]++; played[b]++; played[c]++; played[d]++;
     };
 
+    // 💡 4人对阵最优裂变器：从4个人中挑选搭档/对手重复惩罚最低的组合方案
+    const pickBestPairing = (pArr) => {
+      const schemes = [
+        { t1: [pArr[0], pArr[1]], t2: [pArr[2], pArr[3]] },
+        { t1: [pArr[0], pArr[2]], t2: [pArr[1], pArr[3]] },
+        { t1: [pArr[0], pArr[3]], t2: [pArr[1], pArr[2]] }
+      ];
+
+      let bestScheme = schemes[0];
+      let minPenalty = 999999;
+
+      schemes.forEach(sc => {
+        const [a, b] = sc.t1;
+        const [c, d] = sc.t2;
+        // 搭档重复权重极高（100），对手重复权重适中（20）
+        const partnerCost = (partner[a][b] + partner[c][d]) * 100;
+        const oppCost = (opponent[a][c] + opponent[a][d] + opponent[b][c] + opponent[b][d]) * 20;
+        const penalty = partnerCost + oppCost;
+        if (penalty < minPenalty) {
+          minPenalty = penalty;
+          bestScheme = sc;
+        }
+      });
+      return bestScheme;
+    };
+
     for (let r = 1; r <= totalRounds; r++) {
       const matchInRound = (courtCount === 1) ? 1 : Math.min(2, remMatches);
       let m1 = null, m2 = null;
       let roundAct = [];
 
-      // 优先判定是否插入焦点对决：必须满足其中所有人员当前连击 < 2
+      // 优先判定是否插入焦点对决：满足未连续出战超过 2 场
       let canInsertPending = false;
       let pendingIdx = -1;
 
@@ -3741,38 +3767,61 @@
         m1 = { num: gNum++, t1: `${anc.raw.a1} / ${anc.raw.a2}`, t2: `${anc.raw.b1} / ${anc.raw.b2}`, s1: '', s2: '' };
 
         if (matchInRound === 2) {
-          // 为 2 号场挑选候选人：严格剔除 roundAct 人员，且连续出战 >= 2 的强制轮空
           const c2Pool = Array.from({ length: N }, (_, i) => i)
             .filter(i => !roundAct.includes(i))
             .sort((x, y) => {
-              const xBan = consecutive[x] >= 2 ? 1000 : 0;
-              const yBan = consecutive[y] >= 2 ? 1000 : 0;
-              return (xBan + played[x] * 10 + consecutive[x]) - (yBan + played[y] * 10 + consecutive[y]);
+              const xBan = consecutive[x] >= 2 ? 10000 : 0;
+              const yBan = consecutive[y] >= 2 ? 10000 : 0;
+              return (xBan + played[x] * 100 + consecutive[x] * 10) - (yBan + played[y] * 100 + consecutive[y] * 10);
             })
             .slice(0, 4);
 
-          recordMatch(c2Pool[0], c2Pool[1], c2Pool[2], c2Pool[3]);
+          const best = pickBestPairing(c2Pool);
+          recordMatch(best.t1[0], best.t1[1], best.t2[0], best.t2[1]);
           roundAct.push(...c2Pool);
-          m2 = { num: gNum++, t1: `${names[c2Pool[0]]} / ${names[c2Pool[1]]}`, t2: `${names[c2Pool[2]]} / ${names[c2Pool[3]]}`, s1: '', s2: '' };
+          m2 = {
+            num: gNum++,
+            t1: `${names[best.t1[0]]} / ${names[best.t1[1]]}`,
+            t2: `${names[best.t2[0]]} / ${names[best.t2[1]]}`,
+            s1: '',
+            s2: ''
+          };
         }
       } else {
-        // 常规均等贪心排阵（引入连打熔断硬权重）
+        // 常规排阵：严格按已出场数（硬均等权重 1000）和防连打（10000）挑选 4 人
         const pool = Array.from({ length: N }, (_, i) => i).sort((x, y) => {
           const xHardLock = consecutive[x] >= 2 ? 10000 : 0;
           const yHardLock = consecutive[y] >= 2 ? 10000 : 0;
-          const xCost = xHardLock + played[x] * 100 + consecutive[x] * 20;
-          const yCost = yHardLock + played[y] * 100 + consecutive[y] * 20;
+          const xCost = xHardLock + played[x] * 1000 + consecutive[x] * 20;
+          const yCost = yHardLock + played[y] * 1000 + consecutive[y] * 20;
           return xCost - yCost;
         });
 
-        const act = pool.slice(0, matchInRound * 4);
-        roundAct.push(...act);
-        recordMatch(act[0], act[1], act[2], act[3]);
-        m1 = { num: gNum++, t1: `${names[act[0]]} / ${names[act[1]]}`, t2: `${names[act[2]]} / ${names[act[3]]}`, s1: '', s2: '' };
+        // 挑选场地 1 的 4 位选手并寻找历史最优配对
+        const act1 = pool.slice(0, 4);
+        const best1 = pickBestPairing(act1);
+        recordMatch(best1.t1[0], best1.t1[1], best1.t2[0], best1.t2[1]);
+        roundAct.push(...act1);
+        m1 = {
+          num: gNum++,
+          t1: `${names[best1.t1[0]]} / ${names[best1.t1[1]]}`,
+          t2: `${names[best1.t2[0]]} / ${names[best1.t2[1]]}`,
+          s1: '',
+          s2: ''
+        };
 
         if (matchInRound === 2) {
-          recordMatch(act[4], act[5], act[6], act[7]);
-          m2 = { num: gNum++, t1: `${names[act[4]]} / ${names[act[5]]}`, t2: `${names[act[6]]} / ${names[act[7]]}`, s1: '', s2: '' };
+          const act2 = pool.slice(4, 8);
+          const best2 = pickBestPairing(act2);
+          recordMatch(best2.t1[0], best2.t1[1], best2.t2[0], best2.t2[1]);
+          roundAct.push(...act2);
+          m2 = {
+            num: gNum++,
+            t1: `${names[best2.t1[0]]} / ${names[best2.t1[1]]}`,
+            t2: `${names[best2.t2[0]]} / ${names[best2.t2[1]]}`,
+            s1: '',
+            s2: ''
+          };
         }
       }
 
