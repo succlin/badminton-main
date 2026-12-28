@@ -3467,7 +3467,8 @@
     }
 
     if (rGroup) {
-      rGroup.style.display = (count >= 7 && count <= 12) ? 'block' : 'none';
+      // 🏸 门禁下限放宽至 6 人，全面支持 6 人时的自定义焦点对决
+      rGroup.style.display = (count >= 6 && count <= 12) ? 'block' : 'none';
       renderRivalryRows();
     }
 
