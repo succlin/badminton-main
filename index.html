@@ -3372,7 +3372,12 @@
     let c = (courtMode === '1') ? 1 : ((courtMode === '2') ? 2 : (count <= 7 ? 1 : 2));
     const list = [];
     if (c === 1) {
-      if (count === 7) {
+      if (count === 6) {
+        // 🏸 1:1 对齐羽时代 6 人单场多档局数体系
+        list.push({ id: '6-6', name: '🟢 6 局 (打4休2)', court: 1, totalMatches: 6, rounds: 6, perPerson: 4, desc: '单场快速均等轮换' });
+        list.push({ id: '6-9', name: '🟢 9 局 (打6休3)', court: 1, totalMatches: 9, rounds: 9, perPerson: 6, desc: '羽时代标准进阶局' });
+        list.push({ id: '6-15', name: '🟢 15 局 (打10休5)', court: 1, totalMatches: 15, rounds: 15, perPerson: 10, desc: '羽时代高强度大满贯' });
+      } else if (count === 7) {
         list.push({ id: '7-14', name: '🟢 黄金 14 局 (打8休6)', court: 1, totalMatches: 14, rounds: 14, perPerson: 8, isYushidai: true, desc: '羽时代黄金正交排阵' });
       } else {
         list.push({ id: 'c1-std', name: `🟢 单场 ${count} 局`, court: 1, totalMatches: count, rounds: count, perPerson: 4, desc: '单场地均等轮换' });
