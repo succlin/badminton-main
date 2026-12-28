@@ -3701,8 +3701,16 @@
     const partner = Array.from({ length: N }, () => Array(N).fill(0));
     const opponent = Array.from({ length: N }, () => Array(N).fill(0));
     const schedule = [];
+    const usedMatchSignatures = new Set();
     let gNum = 1;
     let remMatches = totalMatches;
+
+    // 🛡️ 生成唯一无序对决指纹：[A,B] vs [C,D] 与 [C,D] vs [B,A] 具有完全相同的指纹
+    const getMatchSig = (a, b, c, d) => {
+      const pair1 = a < b ? `${a}_${b}` : `${b}_${a}`;
+      const pair2 = c < d ? `${c}_${d}` : `${d}_${c}`;
+      return pair1 < pair2 ? `${pair1}__VS__${pair2}` : `${pair2}__VS__${pair1}`;
+    };
 
     const pendingMatches = customMatches.map(m => ({
       a1: names.indexOf(m.a1), a2: names.indexOf(m.a2), b1: names.indexOf(m.b1), b2: names.indexOf(m.b2), raw: m
@@ -3712,9 +3720,10 @@
       partner[a][b]++; partner[b][a]++; partner[c][d]++; partner[d][c]++;
       [a, b].forEach(p => [c, d].forEach(o => { opponent[p][o]++; opponent[o][p]++; }));
       played[a]++; played[b]++; played[c]++; played[d]++;
+      usedMatchSignatures.add(getMatchSig(a, b, c, d));
     };
 
-    // 💡 4人对阵最优裂变器：从4个人中挑选搭档/对手重复惩罚最低的组合方案
+    // 💡 4人对阵最优裂变器（带全场对阵硬去重）
     const pickBestPairing = (pArr) => {
       const schemes = [
         { t1: [pArr[0], pArr[1]], t2: [pArr[2], pArr[3]] },
@@ -3723,15 +3732,19 @@
       ];
 
       let bestScheme = schemes[0];
-      let minPenalty = 999999;
+      let minPenalty = 9999999;
 
       schemes.forEach(sc => {
         const [a, b] = sc.t1;
         const [c, d] = sc.t2;
-        // 搭档重复权重极高（100），对手重复权重适中（20）
+        const sig = getMatchSig(a, b, c, d);
+
+        // 🚨 核心硬防御：若该 2v2 对阵历史上已打过，施加 1,000,000 级无限大惩罚
+        const isDuplicatedMatch = usedMatchSignatures.has(sig) ? 1000000 : 0;
         const partnerCost = (partner[a][b] + partner[c][d]) * 100;
         const oppCost = (opponent[a][c] + opponent[a][d] + opponent[b][c] + opponent[b][d]) * 20;
-        const penalty = partnerCost + oppCost;
+
+        const penalty = isDuplicatedMatch + partnerCost + oppCost;
         if (penalty < minPenalty) {
           minPenalty = penalty;
           bestScheme = sc;
