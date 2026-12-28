@@ -2292,8 +2292,18 @@
         </div>
 
         <div style="grid-column: span 2;">
-          <label style="font-size:11px; font-weight:700;">单队最高让分上限 (分值)</label>
-          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="默认最高让 16 分">
+          <label style="font-size:11px; font-weight:700;">👩 女选手名单 (名字逗号隔开，未填入者自动视作男选手)</label>
+          <input type="text" id="cfgFemalePlayers" class="roster-input" placeholder="例: 芳舒, 晓欣, 刘艳">
+        </div>
+
+        <div>
+          <label style="font-size:11px; font-weight:700;">普通男基础分(男双打女双底噪8)</label>
+          <input type="number" id="cfgMaleBaseHandicap" class="roster-input" value="4" placeholder="默认4分/人">
+        </div>
+
+        <div>
+          <label style="font-size:11px; font-weight:700;">单队最高让分上限 (封顶分值)</label>
+          <input type="number" id="cfgHandicapMaxCap" class="roster-input" value="16" placeholder="默认 16 分">
         </div>
       </div>
 
@@ -2646,8 +2656,8 @@
       handicapMix: 10,
       handicapMen: 8,
       handicapMaxCap: 16, // 🛡️ 让分动态天花板：双特选种子合体叠加最高封顶 16分
-      genderMixVsWomen: 3,
-      genderMenVsWomen: 0,
+      femalePlayers: '芳舒, 晓欣, 刘艳', // 👩 女选手名单（未在此名单中的一律研判为男选手）
+      maleBaseHandicap: 4, // 🏸 普通男选手基础底噪分（男双打女双基础让8分，打混双让4分）
       rewardCount: 3,
       rewardText: '获赠次日美味下午茶',
       penaltyCount: 3,
@@ -3006,11 +3016,26 @@
       const hMap = rules.handicapPlayers || parseHandicapWeightMap(rules.handicapPlayer, rules.handicapMen || 8);
       const maxCap = Number(rules.handicapMaxCap) || 16;
 
-      let rawLoad1 = 0, rawLoad2 = 0;
-      t1Players.forEach(p => { if (hMap[p]) rawLoad1 += hMap[p]; });
-      t2Players.forEach(p => { if (hMap[p]) rawLoad2 += hMap[p]; });
+      // 🏸 队伍负重精算：特选个人分 + 普通男基础底噪(4分) - 女选手(0分)
+      const femaleList = parseRosterList(rules.femalePlayers || '芳舒, 晓欣, 刘艳').map(s => s.toLowerCase());
+      const maleBase = Number(rules.maleBaseHandicap) !== undefined ? Number(rules.maleBaseHandicap) : 4;
 
-      // 单队叠加最高不得超越封顶上限
+      const calcPlayerLoad = (pName) => {
+        const pLow = pName.toLowerCase();
+        // 1. 女选手一律 0 分
+        if (femaleList.includes(pLow)) return 0;
+        // 2. 特选种子男选手按特选分（如阿达12，明义5）
+        const matchedKey = Object.keys(hMap).find(k => k.toLowerCase() === pLow);
+        if (matchedKey && hMap[matchedKey] !== undefined) return Number(hMap[matchedKey]);
+        // 3. 普通男选手按基础底噪分（4分）
+        return maleBase;
+      };
+
+      let rawLoad1 = 0, rawLoad2 = 0;
+      t1Players.forEach(p => { rawLoad1 += calcPlayerLoad(p); });
+      t2Players.forEach(p => { rawLoad2 += calcPlayerLoad(p); });
+
+      // 单队叠加最高受封顶熔断保护（默认16分）
       const load1 = Math.min(rawLoad1, maxCap);
       const load2 = Math.min(rawLoad2, maxCap);
 
@@ -4431,6 +4456,11 @@
     const elPlayer = document.getElementById('cfgHandicapPlayer');
     if (elPlayer) elPlayer.value = c.handicapPlayer || '';
 
+    const elFemales = document.getElementById('cfgFemalePlayers');
+    if (elFemales) elFemales.value = c.femalePlayers || '芳舒, 晓欣, 刘艳';
+    const elMaleBase = document.getElementById('cfgMaleBaseHandicap');
+    if (elMaleBase) elMaleBase.value = c.maleBaseHandicap !== undefined ? c.maleBaseHandicap : 4;
+
     const s = appState.sealConfig || { top: '第七期多人轮转赛', center: '球个乐' };
     const elTop = document.getElementById('cfgSealTop');
     const elCenter = document.getElementById('cfgSealCenter');
@@ -4449,10 +4479,15 @@
     const parsedWeightMap = parseHandicapWeightMap(rawSeedStr, 8);
     const maxCapVal = Math.max(0, parseInt(document.getElementById('cfgHandicapMaxCap')?.value, 10) || 16);
 
+    const femaleStr = document.getElementById('cfgFemalePlayers')?.value.trim() || '芳舒, 晓欣, 刘艳';
+    const maleBaseVal = Math.max(0, parseInt(document.getElementById('cfgMaleBaseHandicap')?.value, 10) || 4);
+
     appState.rulesConfig = {
       pointsCap: document.getElementById('cfgPointsCap').value.trim() || '21分制（抢21）',
       handicapPlayer: rawSeedStr,
       handicapPlayers: parsedWeightMap,
+      femalePlayers: femaleStr,
+      maleBaseHandicap: maleBaseVal,
       handicapMaxCap: maxCapVal, // 🛡️ 严格固化让分动态封顶上限
       rewardCount: Math.max(0, parseInt(document.getElementById('cfgRewardCount').value, 10) || 0),
       rewardText: document.getElementById('cfgRewardText').value.trim() || '获赠次日美味奶茶！',
